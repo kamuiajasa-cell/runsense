@@ -1403,6 +1403,58 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
 
 </style>
 <style>.race-layout .sg{margin:0}.race-note,.race-strategy-empty{font-size:12.5px;line-height:1.55;color:var(--grey);margin-top:10px}.race-segment{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--card-border)}.race-segment b{font-size:13px}.race-segment span{display:block;color:var(--grey);font-size:12px;margin-top:3px}.race-eval-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--card-border);font-size:13px}.race-eval-row span{color:var(--grey)}.race-status{font-size:13px;line-height:1.5;margin:8px 0}.race-status.good{color:var(--primary)}.race-status.warn{color:var(--yellow)}</style>
+
+<style id="progress-layout-cleanup">
+/* Progres: satu hierarki visual, tanpa panel bertingkat yang saling bersaing. */
+.progress-layout{gap:12px}
+.progress-layout>#periodizationBody,
+.progress-layout>#raceProgramBody,
+.progress-layout>#progressBody,
+.progress-layout>.progress-extras{width:100%;min-width:0;margin:0!important}
+.progress-layout>#periodizationBody{display:flex;flex-direction:column;gap:12px}
+.progress-layout>#raceProgramBody{display:flex;flex-direction:column;gap:12px}
+.progress-layout>#raceProgramBody .sg,
+.progress-layout>.progress-extras .sg{
+  display:flex;flex-direction:column;gap:8px;
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:18px;padding:16px;margin:0!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.08);
+}
+.progress-layout>#raceProgramBody .sg-t,
+.progress-layout>.progress-extras .sg-t{
+  font-size:14px;font-weight:700;line-height:1.35;color:var(--tx);
+  padding:0;margin:0;
+}
+.progress-layout>#raceProgramBody .sgroup,
+.progress-layout>.progress-extras .sgroup{
+  padding:0!important;margin:0!important;border:0!important;
+  border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;
+}
+.progress-layout>#raceProgramBody .sgroup>*+*{border-top:1px solid var(--card-border)}
+.progress-layout>#raceProgramBody .race-note{font-size:12px;line-height:1.5;color:var(--grey)}
+.progress-layout>.progress-extras{display:flex;flex-direction:column;gap:12px}
+.progress-layout>.progress-extras .sblock{min-width:0}
+.progress-layout #progressBody{gap:12px}
+.progress-layout .prg-card{width:100%;min-width:0;margin:0!important;padding:16px!important}
+.progress-layout .prg-card h4{font-size:14px;line-height:1.4;margin:0 0 6px!important}
+.progress-layout .prg-insight{font-size:12px;line-height:1.55}
+.progress-layout .prg-row{align-items:flex-start;line-height:1.45}
+.progress-layout .prg-row>b{max-width:62%;overflow-wrap:anywhere}
+.progress-layout .prg-mix{gap:8px}
+.progress-layout .prg-mix .pm{min-width:0;padding:10px 6px}
+.progress-layout .prg-sumrow .top{align-items:flex-start}
+.progress-layout .prg-sumrow .nt{font-size:12px}
+.progress-layout .prg-card svg{max-width:100%;margin-top:8px!important}
+.progress-layout .prg-read{font-size:11.5px;color:var(--grey)}
+@media(max-width:360px){
+  .progress-layout .prg-card{padding:14px!important}
+  .progress-layout .prg-mix{gap:5px}
+  .progress-layout .prg-mix .pm b{font-size:14px}
+  .progress-layout .prg-row{font-size:12.5px}
+}
+</style>
+
 </head>
 <body>
 <div class="app">
@@ -5403,7 +5455,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     } catch (_) { nymHtml = ""; }
 
     /* aeroHtml sempat dihitung tapi tidak di-render — diperbaiki di sini */
-    el.innerHTML = summary + actHtml + nymHtml + perfHtml + aeroHtml + capHtml + durHtml + susHtml + dq;
+    el.innerHTML = summary + capHtml + perfHtml + aeroHtml + durHtml + susHtml + nymHtml + actHtml + dq;
     backfillDurability(runs);
     prefetchPace(perfNeed.map(x => ({ act: x }))).then(n => { if (n) renderProgress(); });
   }
