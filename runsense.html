@@ -5179,8 +5179,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     /* =============== 1. PERFORMA =============== */
     const BK = [["3–5 km", 3, 5], ["5–10 km", 5, 10], ["10–21 km", 10, 21.0975], ["≥ 21 km", 21.0975, 999]];
     const bestOf = (list, lo, hi, st) => { let b = null; list.forEach(x => { const km = +x[3]; if (km >= lo && km < hi) { const r = st ? actPace(x) : +x[2] / km; if (!b || r < b.r) b = { r, km, ms: x[0], sec: r * 60 }; } }); return b; };
-    const firstAct = (state.acts || []).length ? Math.min(...state.acts.map(x => x[0])) : Infinity;
-    const prevOk = firstAct <= prevFrom + 14 * DAY; /* riwayat tersinkron harus mencakup periode pembanding */
+    /* Periode pembanding dinilai dari aktivitas lari valid yang benar-benar ada,
+       bukan dari tanggal aktivitas tertua + toleransi 14 hari yang dapat menolak data valid. */
+    const prevOk = prevRuns.length > 0;
     const perfRows = [], perfDeltas = [], perfNeed = [];
     const hasMv = x => { const q = x[9] && state.sx ? state.sx[String(x[9])] : null; return !!(q && q.mv && q.mv.pace > 0); };
     BK.forEach(([lbl, lo, hi]) => {
@@ -5197,7 +5198,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       perfRows.push(row(lbl, fmtP(c.sec) + "/km" + dtxt + ' <small>· ' + fmt(c.km) + ' km · ' + dm(c.ms) + (useS ? ' · stream' : '') + '</small>'));
     });
     const estRow = ""; // Estimasi 5K algoritmik disembunyikan: belum cukup andal untuk keputusan harian.
-    let perfV = "na", perfNote = prevOk ? "Belum ada periode pembanding yang sebanding." : "Riwayat tersinkron belum mencakup seluruh " + prgR + " minggu sebelumnya, jadi perbandingan tidak ditampilkan.", perfConf = "rendah";
+    let perfV = "na", perfNote = prevOk ? "Belum ada periode pembanding yang sebanding." : "Belum ada aktivitas lari valid pada periode pembanding (" + prgR + " minggu sebelumnya). Data periode sekarang tetap ditampilkan.", perfConf = "rendah";
     if (perfDeltas.length) {
       const d = med(perfDeltas);
       perfV = d <= -5 ? "up" : d >= 5 ? "dn" : "flat";
