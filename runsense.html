@@ -3962,12 +3962,14 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     const sec = parseRaceTime(state.raceGoal), hint = $("#raceGoalHint");
     if (hint) hint.textContent = !state.raceGoal ? "Opsional. Format mm:ss atau jj:mm:ss." : sec ? "Pace rata-rata sasaran: " + mp(sec / state.raceDist / 60) + " /km. Bukan jaminan prediksi." : "Format atau target tidak valid untuk jarak ini. Contoh 55:00 atau 1:05:00.";
     try { localStorage.setItem("runsense_racex", JSON.stringify({ d: state.raceDist, g: state.raceGoal })); } catch (_) {}
+    queueRunSenseMcpSync();
     applyLater();
   }
   function setRw() {
     const pt = (v, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec((v || "").trim()); const t = m ? +m[1] * 60 + +m[2] : 0; return m && +m[2] < 60 && t >= 10 ? t : d; };
     state.rw = { on: $("#rwOn").checked, run: pt($("#rwRun").value, 225), walk: pt($("#rwWalk").value, 30) };
     try { localStorage.setItem("runsense_rw", JSON.stringify(state.rw)); } catch (_) {}
+    queueRunSenseMcpSync();
     applyLater();
   }
   function racePhase() {
@@ -4091,6 +4093,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   function setRace(v) {
     state.race = v || "";
     try { localStorage.setItem("runsense_race", state.race); } catch (_) {}
+    queueRunSenseMcpSync();
     renderPlanUI();
     applyLater();
   }
@@ -6189,6 +6192,10 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     catch (_) { const input = $("#rsMcpUrl"); if (input) { input.focus(); input.select(); } if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Pilih lalu salin URL di atas."; }
   }
   Object.assign(window, { activateRunSenseMcp, syncRunSenseMcp, copyRunSenseMcpUrl });
+  document.addEventListener("change", () => queueRunSenseMcpSync());
+  document.addEventListener("click", (event) => {
+    if (event.target && event.target.closest && event.target.closest("#screen-me .chip, #screen-me .style-option, #screen-me .btn")) queueRunSenseMcpSync();
+  });
 
   function restore() {
     loadPlan();
