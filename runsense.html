@@ -6132,7 +6132,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   const rsMcpUrl = () => rsMcpToken() ? RUNSENSE_MCP_BASE + "/api/mcp/readonly/" + rsMcpToken() : "";
   function renderRunSenseMcpUI() {
     const status = $("#rsMcpStatus"), url = $("#rsMcpUrl");
-    if (status) status.textContent = rsMcpCode() && rsMcpToken() ? "Aktif · baca saja" : "Belum aktif";
+    if (status) status.textContent = rsMcpCode() && rsMcpToken() ? (+localStorage.getItem("runsense_mcp_st") > 0 ? "Aktif · baca saja" : "Menunggu sinkron") : "Belum aktif";
     if (url) url.value = rsMcpUrl();
   }
   function runSenseMcpSnapshot() {
