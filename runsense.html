@@ -1646,6 +1646,21 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       </div>
 
       <div class="sg">
+        <div class="sg-t">Konektor AI (MCP)</div>
+        <div class="sgroup">
+          <div class="srow"><span class="srow-t">Status koneksi</span><b class="srow-v" id="rsMcpStatus">Belum aktif</b></div>
+          <div class="srow-body"><p>Hubungkan RunSense ke asisten AI. Data aktivitas, wellness, profil, rencana, strategi lomba, stream, jurnal, dan pengaturan yang tersimpan akan dikirim melalui HTTPS. API key Intervals.icu tidak ikut dikirim. Akses MCP bersifat baca saja.</p></div>
+          <label class="srow-t" for="rsMcpUrl">URL MCP · salin ke konektor AI</label>
+          <input id="rsMcpUrl" type="text" readonly placeholder="Aktifkan konektor untuk membuat URL">
+          <div class="sactions">
+            <button type="button" class="btn btn-primary sm" onclick="activateRunSenseMcp()">Aktifkan &amp; sinkronkan</button>
+            <button type="button" class="btn btn-outline sm" onclick="syncRunSenseMcp()">Sinkronkan sekarang</button>
+            <button type="button" class="btn btn-outline sm" onclick="copyRunSenseMcpUrl()">Salin URL</button>
+          </div>
+          <div class="srow-s" id="rsMcpMsg" role="status" aria-live="polite">Belum ada data yang dikirim ke server MCP.</div>
+        </div>
+      </div>
+      <div class="sg">
         <div class="sg-t">Tampilan</div>
         <div class="sgroup">
           <div class="srow"><span class="sic n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></span><span class="srow-t">Tema aplikasi</span>
