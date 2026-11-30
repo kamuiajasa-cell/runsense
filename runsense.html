@@ -1649,7 +1649,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
         <div class="sg-t">Konektor AI (MCP)</div>
         <div class="sgroup">
           <div class="srow"><span class="srow-t">Status koneksi</span><b class="srow-v" id="rsMcpStatus">Belum aktif</b></div>
-          <div class="srow-body"><p>Hubungkan RunSense ke asisten AI. Data aktivitas, wellness, profil, rencana, strategi lomba, stream, jurnal, dan pengaturan yang tersimpan akan dikirim melalui HTTPS. API key Intervals.icu tidak ikut dikirim. Akses MCP bersifat baca saja.</p></div>
+          <div class="srow-body"><p>Hubungkan RunSense ke asisten AI. Data aktivitas, wellness, profil, rencana, strategi lomba, stream, jurnal, dan pengaturan yang tersimpan akan dikirim melalui HTTPS. API key Intervals.icu tidak ikut dikirim. AI dapat mengajukan usulan perubahan profil. Tidak ada perubahan yang diterapkan tanpa persetujuanmu.</p></div>
           <label class="srow-t" for="rsMcpUrl">URL MCP · salin ke konektor AI</label>
           <input id="rsMcpUrl" type="text" readonly placeholder="Aktifkan konektor untuk membuat URL">
           <div class="sactions">
@@ -1658,6 +1658,8 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
             <button type="button" class="btn btn-outline sm" onclick="copyRunSenseMcpUrl()">Salin URL</button>
           </div>
           <div class="srow-s" id="rsMcpMsg" role="status" aria-live="polite">Belum ada data yang dikirim ke server MCP.</div>
+          <div class="srow" style="margin-top:14px"><span class="srow-t">Usulan perubahan dari AI</span><button type="button" class="btn btn-outline sm" onclick="loadRunSenseProposals()">Periksa usulan</button></div>
+          <div id="rsMcpProposals" aria-live="polite"><p class="muted">Belum ada usulan yang dimuat.</p></div>
         </div>
       </div>
       <div class="sg">
@@ -6124,15 +6126,15 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     queueRunSenseMcpSync();
   }
 
-  /* MCP read-only bridge: complete RunSense snapshot */
+  /* MCP bridge: read data and submit user-approved proposals */
   const RUNSENSE_MCP_BASE = "https://runnow2.kamui-aja-sa.workers.dev";
   let rsMcpTimer = 0;
   const rsMcpCode = () => localStorage.getItem("runsense_mcp_sync") || "";
   const rsMcpToken = () => localStorage.getItem("runsense_mcp_token") || "";
-  const rsMcpUrl = () => rsMcpToken() ? RUNSENSE_MCP_BASE + "/api/mcp/readonly/" + rsMcpToken() : "";
+  const rsMcpUrl = () => rsMcpToken() ? RUNSENSE_MCP_BASE + "/api/mcp/" + rsMcpToken() : "";
   function renderRunSenseMcpUI() {
     const status = $("#rsMcpStatus"), url = $("#rsMcpUrl");
-    if (status) status.textContent = rsMcpCode() && rsMcpToken() ? (+localStorage.getItem("runsense_mcp_st") > 0 ? "Aktif · baca saja" : "Menunggu sinkron") : "Belum aktif";
+    if (status) status.textContent = rsMcpCode() && rsMcpToken() ? (+localStorage.getItem("runsense_mcp_st") > 0 ? "Aktif · usulan perubahan" : "Menunggu sinkron") : "Belum aktif";
     if (url) url.value = rsMcpUrl();
   }
   function runSenseMcpSnapshot() {
@@ -6175,6 +6177,49 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       return true;
     } catch (err) { if (msg) msg.textContent = "Sinkron gagal: " + (err && err.message ? err.message : "periksa koneksi internet"); return false; }
   }
+  const RS_MCP_EDITABLE = ["rest","restManual","lthrC","ltpC","max","age","birthDate","weight"];
+  async function loadRunSenseProposals() {
+    const box = $("#rsMcpProposals"); if (!box) return;
+    if (!rsMcpCode()) { box.textContent = "Aktifkan konektor terlebih dahulu."; return; }
+    box.textContent = "Memeriksa usulan…";
+    try {
+      const r = await fetch(RUNSENSE_MCP_BASE + "/api/prop", { headers: { "x-sync-code": rsMcpCode() }, cache: "no-store" });
+      if (!r.ok) throw new Error("Server menolak permintaan (" + r.status + ").");
+      const items = await r.json();
+      if (!items.length) { box.innerHTML = '<p class="muted">Tidak ada usulan yang menunggu persetujuan.</p>'; return; }
+      box.innerHTML = items.map(p => {
+        const rows = Object.entries(p.patch || {}).map(([k,v]) => {
+          const before = p.before && p.before[k] != null ? p.before[k] : "—";
+          return '<div class="srow"><span class="srow-t">' + k + '</span><span class="srow-v">' + String(before) + ' → <b>' + String(v) + '</b></span></div>';
+        }).join("");
+        return '<div class="sgroup" style="margin:10px 0;padding:12px"><b>' + (p.reason || "Usulan AI") + '</b>' + rows +
+          '<div class="sactions"><button type="button" class="btn btn-primary sm" onclick="decideRunSenseProposal(\'' + p.id + '\',true)">Setujui &amp; terapkan</button><button type="button" class="btn btn-outline sm" onclick="decideRunSenseProposal(\'' + p.id + '\',false)">Tolak</button></div></div>';
+      }).join("");
+    } catch (e) { box.textContent = "Gagal memuat usulan: " + (e.message || e); }
+  }
+  async function decideRunSenseProposal(id, approve) {
+    const box = $("#rsMcpProposals");
+    try {
+      const r = await fetch(RUNSENSE_MCP_BASE + "/api/prop", { method: "POST", headers: { "content-type": "application/json", "x-sync-code": rsMcpCode() }, body: JSON.stringify({ id, st: approve ? "approved" : "rejected" }) });
+      if (!r.ok) throw new Error("Server menolak keputusan (" + r.status + ").");
+      if (approve) {
+        const items = await (await fetch(RUNSENSE_MCP_BASE + "/api/prop", { headers: { "x-sync-code": rsMcpCode() }, cache: "no-store" })).json();
+        const p = items.find(x => x.id === id);
+        if (!p || p.kind !== "runsense_profile" || !p.patch) throw new Error("Usulan tidak ditemukan atau formatnya tidak didukung.");
+        for (const [k,v] of Object.entries(p.patch)) {
+          if (!RS_MCP_EDITABLE.includes(k)) throw new Error("Field tidak diizinkan: " + k);
+          state[k] = v;
+        }
+        persist();
+        await syncRunSenseMcp();
+        if (box) box.textContent = "Usulan diterapkan. Memuat ulang RunSense…";
+        location.reload();
+        return;
+      }
+      await loadRunSenseProposals();
+    } catch (e) { if (box) box.textContent = "Keputusan gagal: " + (e.message || e); }
+  }
+  Object.assign(window, { loadRunSenseProposals, decideRunSenseProposal });
   async function activateRunSenseMcp() {
     if (!rsMcpCode() || !rsMcpToken()) {
       const bytes = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map((x) => x.toString(16).padStart(2, "0")).join(""); };
