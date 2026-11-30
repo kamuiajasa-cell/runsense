@@ -6187,13 +6187,14 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       if (!r.ok) throw new Error("Server menolak permintaan (" + r.status + ").");
       const items = await r.json();
       if (!items.length) { box.innerHTML = '<p class="muted">Tidak ada usulan yang menunggu persetujuan.</p>'; return; }
+      const esc = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
       box.innerHTML = items.map(p => {
         const rows = Object.entries(p.patch || {}).map(([k,v]) => {
           const before = p.before && p.before[k] != null ? p.before[k] : "—";
-          return '<div class="srow"><span class="srow-t">' + k + '</span><span class="srow-v">' + String(before) + ' → <b>' + String(v) + '</b></span></div>';
+          return '<div class="srow"><span class="srow-t">' + esc(k) + '</span><span class="srow-v">' + esc(before) + ' → <b>' + esc(v) + '</b></span></div>';
         }).join("");
-        return '<div class="sgroup" style="margin:10px 0;padding:12px"><b>' + (p.reason || "Usulan AI") + '</b>' + rows +
-          '<div class="sactions"><button type="button" class="btn btn-primary sm" onclick="decideRunSenseProposal(\'' + p.id + '\',true)">Setujui &amp; terapkan</button><button type="button" class="btn btn-outline sm" onclick="decideRunSenseProposal(\'' + p.id + '\',false)">Tolak</button></div></div>';
+        return '<div class="sgroup" style="margin:10px 0;padding:12px"><b>' + esc(p.reason || "Usulan AI") + '</b>' + rows +
+          '<div class="sactions"><button type="button" class="btn btn-primary sm" onclick="decideRunSenseProposal(\'' + esc(p.id) + '\',true)">Setujui &amp; terapkan</button><button type="button" class="btn btn-outline sm" onclick="decideRunSenseProposal(\'' + esc(p.id) + '\',false)">Tolak</button></div></div>';
       }).join("");
     } catch (e) { box.textContent = "Gagal memuat usulan: " + (e.message || e); }
   }
