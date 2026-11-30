@@ -6118,6 +6118,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
         })
       );
     } catch (_) {}
+    queueRunSenseMcpSync();
   }
 
   /* MCP read-only bridge: complete RunSense snapshot */
@@ -6222,6 +6223,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
         state.hwLast = d.hwLast || 0;
       }
     } catch (_) {}
+    queueRunSenseMcpSync();
   }
 
   /* ---------- theme ---------- */
@@ -6266,6 +6268,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     document.querySelectorAll("#setThemeChips .chip").forEach((c) => {
       c.classList.toggle("active", c.dataset.theme === th);
     });
+    renderRunSenseMcpUI();
   }
 
   /* ---------- Jembatan APK: data jam + koneksi ----------
@@ -6842,7 +6845,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   /* ---------- init ---------- */
   /* ---------- Kekuatan di rumah, tes bicara, fueling ---------- */
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
-  const sv = (k, v) => { if (state.apiKey === "demo") return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  const sv = (k, v) => { if (state.apiKey === "demo") return; try { localStorage.setItem(k, JSON.stringify(v)); queueRunSenseMcpSync(); } catch (_) {} };
   const yAgo = (n) => { const d = new Date(Date.now() - n * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const L5 = (a, b, c, d, e) => [a, b, c, d, e];
   const STR_MENU = [
