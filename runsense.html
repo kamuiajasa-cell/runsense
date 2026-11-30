@@ -22,7 +22,7 @@
 </script>
 <style>html.rs-boot #screen-setup{display:none!important}
 
-</style>
+\n/* Kalender rencana: pekan digeser horizontal, bukan ditumpuk vertikal. */\n.training-calendar-track{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;margin:10px -2px 0;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}\n.training-calendar-track::-webkit-scrollbar{display:none}\n.training-week{flex:0 0 min(86%,310px);min-width:0;padding:12px 12px 8px;border:1px solid var(--card-border);border-radius:14px;background:var(--el);scroll-snap-align:start}\n.training-week-title{display:block;color:var(--primary);font-size:13px;margin-bottom:5px}\n.training-week .prg-row{gap:8px;font-size:12px;padding:8px 0}\n.training-week .prg-row span{min-width:0;flex:1}\n.training-week .prg-row span b{font-size:12px}\n.training-week .prg-row> b{max-width:48%;font-size:11.5px;overflow-wrap:anywhere}\n</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -5052,9 +5052,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       const detail=done?"Aktivitas tercatat":kind==="quality"?(phaseFocus[currentPhase]||"Sesi kualitas")+" · intensitas mengikuti kesiapan":kind==="long"?"Durasi mengikuti rata-rata long run yang sudah ditoleransi":kind==="easy"?"Usaha ringan, percakapan tetap nyaman":kind==="rest"?"Tidak ada sesi lari terjadwal":"Sesi mengikuti fase program";
       dates.push({key,dow,kind,session,detail,km,done:!!done,phase:currentPhase});
     }
-    const weeks=[];for(let i=0;i<dates.length;i+=7){const rows=dates.slice(i,i+7).map(x=>'<div class="prg-row"><span><b>'+dayNames[x.dow]+' · '+new Date(x.key+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})+'</b><small style="display:block;color:var(--muted);margin-top:3px">'+esc(x.detail)+'</small></span><b style="text-align:right">'+esc(x.done?x.session:x.session)+(x.km?' · '+x.km+' km':'')+'</b></div>').join("");weeks.push('<div class="prg-insight" style="margin-top:9px"><b>Pekan '+(weeks.length+1)+'</b>'+rows+'</div>');}
+    const weeks=[];for(let i=0;i<dates.length;i+=7){const rows=dates.slice(i,i+7).map(x=>'<div class="prg-row"><span><b>'+dayNames[x.dow]+' · '+new Date(x.key+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})+'</b><small style="display:block;color:var(--muted);margin-top:3px">'+esc(x.detail)+'</small></span><b style="text-align:right">'+esc(x.done?x.session:x.session)+(x.km?' · '+x.km+' km':'')+'</b></div>').join("");weeks.push('<article class="training-week"><b class="training-week-title">Pekan '+(weeks.length+1)+'</b>'+rows+'</article>');}
     const old=$("#trainingCalendar"); if(old)old.remove();
-    host.insertAdjacentHTML("beforeend",'<section class="prg-card" id="trainingCalendar" style="margin-bottom:14px"><h4>Kalender rencana latihan · '+Math.ceil(dates.length/7)+' pekan</h4><div class="prg-insight">Program sampai '+(state.race?new Date(state.race+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"5 pekan ke depan")+'. Fase tiap tanggal mengikuti kalender periodisasi. Sesi harian tetap disesuaikan berdasarkan aktivitas dan kesiapan; hari Rest yang dipilih tetap dihormati.</div>'+weeks.join("")+'</section>');
+    host.insertAdjacentHTML("beforeend",'<section class="prg-card" id="trainingCalendar" style="margin-bottom:14px"><h4>Kalender rencana latihan · '+Math.ceil(dates.length/7)+' pekan</h4><div class="prg-insight">Program sampai '+(state.race?new Date(state.race+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"}):"5 pekan ke depan")+'. Fase tiap tanggal mengikuti kalender periodisasi. Sesi harian tetap disesuaikan berdasarkan aktivitas dan kesiapan; hari Rest yang dipilih tetap dihormati.</div>'+'<div class="training-calendar-track" aria-label="Geser untuk melihat pekan berikutnya">'+weeks.join("")+'</div>'+'</section>');
   }
   function renderPeriodization() {
     const el = $("#periodizationBody"); if (!el) return;
