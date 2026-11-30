@@ -6202,9 +6202,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     try {
       const r = await fetch(RUNSENSE_MCP_BASE + "/api/prop", { method: "POST", headers: { "content-type": "application/json", "x-sync-code": rsMcpCode() }, body: JSON.stringify({ id, st: approve ? "approved" : "rejected" }) });
       if (!r.ok) throw new Error("Server menolak keputusan (" + r.status + ").");
+      const decision = await r.json();
       if (approve) {
-        const items = await (await fetch(RUNSENSE_MCP_BASE + "/api/prop", { headers: { "x-sync-code": rsMcpCode() }, cache: "no-store" })).json();
-        const p = items.find(x => x.id === id);
+        const p = decision.proposal;
         if (!p || p.kind !== "runsense_profile" || !p.patch) throw new Error("Usulan tidak ditemukan atau formatnya tidak didukung.");
         for (const [k,v] of Object.entries(p.patch)) {
           if (!RS_MCP_EDITABLE.includes(k)) throw new Error("Field tidak diizinkan: " + k);
