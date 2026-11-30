@@ -22,7 +22,17 @@
 </script>
 <style>html.rs-boot #screen-setup{display:none!important}
 
-\n/* Kalender rencana: pekan digeser horizontal, bukan ditumpuk vertikal. */\n.training-calendar-track{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;margin:10px -2px 0;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}\n.training-calendar-track::-webkit-scrollbar{display:none}\n.training-week{flex:0 0 min(86%,310px);min-width:0;padding:12px 12px 8px;border:1px solid var(--card-border);border-radius:14px;background:var(--el);scroll-snap-align:start}\n.training-week-title{display:block;color:var(--primary);font-size:13px;margin-bottom:5px}\n.training-week .prg-row{gap:8px;font-size:12px;padding:8px 0}\n.training-week .prg-row span{min-width:0;flex:1}\n.training-week .prg-row span b{font-size:12px}\n.training-week .prg-row> b{max-width:48%;font-size:11.5px;overflow-wrap:anywhere}\n</style>
+
+/* Kalender rencana: pekan digeser horizontal, bukan ditumpuk vertikal. */
+.training-calendar-track{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;margin:10px -2px 0;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.training-calendar-track::-webkit-scrollbar{display:none}
+.training-week{flex:0 0 min(86%,310px);min-width:0;padding:12px 12px 8px;border:1px solid var(--card-border);border-radius:14px;background:var(--el);scroll-snap-align:start}
+.training-week-title{display:block;color:var(--primary);font-size:13px;margin-bottom:5px}
+.training-week .prg-row{gap:8px;font-size:12px;padding:8px 0}
+.training-week .prg-row span{min-width:0;flex:1}
+.training-week .prg-row span b{font-size:12px}
+.training-week .prg-row> b{max-width:48%;font-size:11.5px;overflow-wrap:anywhere}
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
