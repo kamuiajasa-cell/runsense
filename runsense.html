@@ -6209,6 +6209,16 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   async function decideRunSenseProposal(id, approve) {
     const box = $("#rsMcpProposals");
     try {
+      if (approve) {
+        const pendingResponse = await fetch(RUNSENSE_MCP_BASE + "/api/prop", { headers: { "x-sync-code": rsMcpCode() }, cache: "no-store" });
+        if (!pendingResponse.ok) throw new Error("Tidak bisa memeriksa usulan sebelum persetujuan.");
+        const pending = await pendingResponse.json(), candidate = pending.find(x => x.id === id);
+        if (!candidate) throw new Error("Usulan sudah tidak tersedia.");
+        if (candidate.kind === "runsense_training" && candidate.patch && candidate.patch.race_strategy) {
+          const x = candidate.patch.race_strategy;
+          if (x.date !== state.race || Math.abs(x.distance - (+state.raceDist || 0)) > 0.01 || x.targetSeconds !== parseRaceTime(state.raceGoal)) throw new Error("Strategi lomba tidak sesuai tanggal, jarak, atau target lomba di Pengaturan. Perbarui usulannya dulu.");
+        }
+      }
       const r = await fetch(RUNSENSE_MCP_BASE + "/api/prop", { method: "POST", headers: { "content-type": "application/json", "x-sync-code": rsMcpCode() }, body: JSON.stringify({ id, st: approve ? "approved" : "rejected" }) });
       if (!r.ok) throw new Error("Server menolak keputusan (" + r.status + ").");
       const decision = await r.json();
@@ -6219,7 +6229,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
           const patch=p.patch;
           if(patch.weekly_plan){state.plan=Object.assign({},state.plan||{},patch.weekly_plan);localStorage.setItem("runsense_plan",JSON.stringify(state.plan));}
           if(patch.daily_workouts){state.workouts=state.workouts||{};for(const x of patch.daily_workouts)state.workouts[x.date]={day:x.date,title:x.title,type:x.type,km:x.km,description:x.description,steps:x.steps||[],text:[x.title,x.description,...(x.steps||[])].join("\n"),savedAt:Date.now(),source:"AI-approved"};}
-          if(patch.race_strategy){const x=patch.race_strategy;if(x.date!==state.race||Math.abs(x.distance-(+state.raceDist||0))>0.01||x.targetSeconds!==parseRaceTime(state.raceGoal))throw new Error("Strategi lomba tidak sesuai tanggal, jarak, atau target lomba di Pengaturan. Perbarui usulannya dulu.");state.raceStrategy={version:1,date:x.date,distance:x.distance,targetSeconds:x.targetSeconds,targetPace:x.targetPace,goalLabel:state.raceGoal,segments:x.segments,createdAt:Date.now(),eventId:null,sentAt:null,source:"AI-approved"};localStorage.setItem("runsense_race_strategy",JSON.stringify(state.raceStrategy));}
+          if(patch.race_strategy){const x=patch.race_strategy;state.raceStrategy={version:1,date:x.date,distance:x.distance,targetSeconds:x.targetSeconds,targetPace:x.targetPace,goalLabel:state.raceGoal,segments:x.segments,createdAt:Date.now(),eventId:null,sentAt:null,source:"AI-approved"};localStorage.setItem("runsense_race_strategy",JSON.stringify(state.raceStrategy));}
         } else if (p.kind === "runsense_profile") {
           for (const [k,v] of Object.entries(p.patch)) { if (!RS_MCP_EDITABLE.includes(k)) throw new Error("Field tidak diizinkan: " + k); state[k] = v; }
         } else throw new Error("Jenis usulan tidak didukung.");
