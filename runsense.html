@@ -5077,8 +5077,8 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       if(currentPhase==="race"||currentPhase==="transition")kind="rest";
       if(currentPhase==="taper"&&kind==="quality")kind="easy";
       const done=activities.find(a=>a[1]==="run"&&dateKey(new Date(a[0]))===key);
-      const km=item&&+item.km>0?+item.km:0;
       const custom=state.workouts&&state.workouts[key]&&!done?state.workouts[key]:null;
+      const km=custom&&Number.isFinite(+custom.km)?+custom.km:(item&&+item.km>0?+item.km:0);
       const session=done?"Selesai · "+(+done[3]||0).toFixed(2)+" km":custom?custom.title:title[kind]||"Easy / adaptif";
       const detail=done?"Aktivitas tercatat":custom?[custom.description||"",...(custom.steps||[])].filter(Boolean).join(" · "):kind==="quality"?(phaseFocus[currentPhase]||"Sesi kualitas")+" · intensitas mengikuti kesiapan":kind==="long"?"Durasi mengikuti rata-rata long run yang sudah ditoleransi":kind==="easy"?"Usaha ringan, percakapan tetap nyaman":kind==="rest"?"Tidak ada sesi lari terjadwal":"Sesi mengikuti fase program";
       dates.push({key,dow,kind,session,detail,km,done:!!done,phase:currentPhase});
