@@ -1654,6 +1654,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
           <input id="rsMcpUrl" type="text" readonly placeholder="Aktifkan konektor untuk membuat URL">
           <div class="sactions">
             <button type="button" class="btn btn-primary sm" onclick="activateRunSenseMcp()">Aktifkan &amp; sinkronkan</button>
+            <button type="button" class="btn btn-outline sm" onclick="regenerateRunSenseMcpUrl()">Buat URL baru</button>
             <button type="button" class="btn btn-outline sm" onclick="syncRunSenseMcp()">Sinkronkan sekarang</button>
             <button type="button" class="btn btn-outline sm" onclick="copyRunSenseMcpUrl()">Salin URL</button>
           </div>
@@ -6255,13 +6256,23 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     renderRunSenseMcpUI();
     await syncRunSenseMcp();
   }
+  async function regenerateRunSenseMcpUrl() {
+    if (!confirm("Buat URL MCP baru? URL lama langsung tidak berlaku dan konektor AI harus diperbarui.")) return;
+    const bytes = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map((x) => x.toString(16).padStart(2, "0")).join(""); };
+    localStorage.setItem("runsense_mcp_sync", bytes(24));
+    localStorage.setItem("runsense_mcp_token", bytes(32));
+    localStorage.setItem("runsense_mcp_st", "0");
+    renderRunSenseMcpUI();
+    await syncRunSenseMcp();
+    if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent += " · URL baru dibuat; salin URL dan perbarui konektor AI.";
+  }
   async function copyRunSenseMcpUrl() {
     const url = rsMcpUrl();
     if (!url) { if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Aktifkan konektor terlebih dahulu."; return; }
     try { await navigator.clipboard.writeText(url); if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "URL MCP berhasil disalin."; }
     catch (_) { const input = $("#rsMcpUrl"); if (input) { input.focus(); input.select(); } if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Pilih lalu salin URL di atas."; }
   }
-  Object.assign(window, { activateRunSenseMcp, syncRunSenseMcp, copyRunSenseMcpUrl });
+  Object.assign(window, { activateRunSenseMcp, regenerateRunSenseMcpUrl, syncRunSenseMcp, copyRunSenseMcpUrl });
   document.addEventListener("change", () => queueRunSenseMcpSync());
   document.addEventListener("click", (event) => {
     const button = event.target && event.target.closest && event.target.closest("button");
