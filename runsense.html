@@ -6167,13 +6167,14 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       const base = localStorage.getItem("runsense_mcp_st") || "0";
       const response = await fetch(RUNSENSE_MCP_BASE + "/api/data", {
         method: "PUT",
-        headers: { "content-type": "application/json", "x-sync-code": code, "x-base": base, "x-mcp": token },
+        headers: { "content-type": "application/json", "x-sync-code": code, "x-base": base, "x-mcp": token, ...(localStorage.getItem("runsense_mcp_revoke") ? { "x-mcp-revoke": localStorage.getItem("runsense_mcp_revoke") } : {}) },
         body: payload
       });
       if (response.status === 409) throw new Error("Data online lebih baru daripada perangkat ini. Buka RunSense di perangkat yang terakhir menyinkronkan data.");
       if (!response.ok) throw new Error("Server MCP menolak sinkron (" + response.status + "). Periksa koneksi dan deployment Worker.");
       const result = await response.json();
       localStorage.setItem("runsense_mcp_st", String(result.t || Date.now()));
+      localStorage.removeItem("runsense_mcp_revoke");
       if (msg) msg.textContent = "✓ Seluruh data tersinkron · " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
       renderRunSenseMcpUI();
       return true;
@@ -6257,14 +6258,22 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     await syncRunSenseMcp();
   }
   async function regenerateRunSenseMcpUrl() {
-    if (!confirm("Buat URL MCP baru? URL lama langsung tidak berlaku dan konektor AI harus diperbarui.")) return;
+    if (!confirm("Buat URL MCP baru? URL lama akan dicabut setelah sinkronisasi berhasil. Konektor AI harus diperbarui.")) return;
+    const oldToken = rsMcpToken();
     const bytes = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map((x) => x.toString(16).padStart(2, "0")).join(""); };
-    localStorage.setItem("runsense_mcp_sync", bytes(24));
+    localStorage.setItem("runsense_mcp_revoke", oldToken);
     localStorage.setItem("runsense_mcp_token", bytes(32));
     localStorage.setItem("runsense_mcp_st", "0");
     renderRunSenseMcpUI();
-    await syncRunSenseMcp();
-    if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent += " · URL baru dibuat; salin URL dan perbarui konektor AI.";
+    const ok = await syncRunSenseMcp();
+    if (!ok) {
+      localStorage.setItem("runsense_mcp_token", oldToken);
+      localStorage.removeItem("runsense_mcp_revoke");
+      renderRunSenseMcpUI();
+      if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Gagal membuat URL baru. URL lama dipertahankan.";
+      return;
+    }
+    if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent += " · URL baru dibuat; URL lama dicabut. Salin URL dan perbarui konektor AI.";
   }
   async function copyRunSenseMcpUrl() {
     const url = rsMcpUrl();
