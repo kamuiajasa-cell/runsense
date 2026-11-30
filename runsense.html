@@ -5078,8 +5078,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       if(currentPhase==="taper"&&kind==="quality")kind="easy";
       const done=activities.find(a=>a[1]==="run"&&dateKey(new Date(a[0]))===key);
       const km=item&&+item.km>0?+item.km:0;
-      const session=done?"Selesai · "+(+done[3]||0).toFixed(2)+" km":title[kind]||"Easy / adaptif";
-      const detail=done?"Aktivitas tercatat":kind==="quality"?(phaseFocus[currentPhase]||"Sesi kualitas")+" · intensitas mengikuti kesiapan":kind==="long"?"Durasi mengikuti rata-rata long run yang sudah ditoleransi":kind==="easy"?"Usaha ringan, percakapan tetap nyaman":kind==="rest"?"Tidak ada sesi lari terjadwal":"Sesi mengikuti fase program";
+      const custom=state.workouts&&state.workouts[key]&&!done?state.workouts[key]:null;
+      const session=done?"Selesai · "+(+done[3]||0).toFixed(2)+" km":custom?custom.title:title[kind]||"Easy / adaptif";
+      const detail=done?"Aktivitas tercatat":custom?[custom.description||"",...(custom.steps||[])].filter(Boolean).join(" · "):kind==="quality"?(phaseFocus[currentPhase]||"Sesi kualitas")+" · intensitas mengikuti kesiapan":kind==="long"?"Durasi mengikuti rata-rata long run yang sudah ditoleransi":kind==="easy"?"Usaha ringan, percakapan tetap nyaman":kind==="rest"?"Tidak ada sesi lari terjadwal":"Sesi mengikuti fase program";
       dates.push({key,dow,kind,session,detail,km,done:!!done,phase:currentPhase});
     }
     const weeks=[];for(let i=0;i<dates.length;i+=7){const rows=dates.slice(i,i+7).map(x=>'<div class="prg-row"><span><b>'+dayNames[x.dow]+' · '+new Date(x.key+"T00:00:00").toLocaleDateString("id-ID",{day:"numeric",month:"short"})+'</b><small style="display:block;color:var(--muted);margin-top:3px">'+esc(x.detail)+'</small></span><b style="text-align:right">'+esc(x.done?x.session:x.session)+(x.km?' · '+x.km+' km':'')+'</b></div>').join("");weeks.push('<article class="training-week"><b class="training-week-title">Pekan '+(weeks.length+1)+'</b>'+rows+'</article>');}
@@ -6177,6 +6178,13 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       return true;
     } catch (err) { if (msg) msg.textContent = "Sinkron gagal: " + (err && err.message ? err.message : "periksa koneksi internet"); return false; }
   }
+  function renderTrainingProposal(p) {
+    const patch=p.patch||{},out=[];
+    if(patch.weekly_plan){const names=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],types={auto:"Auto",easy:"Easy",quality:"Quality",long:"Long run",rest:"Istirahat"};out.push("<b>Perubahan kalender mingguan</b>");for(const [d,x] of Object.entries(patch.weekly_plan))out.push('<div class="srow"><span class="srow-t">'+names[+d]+'</span><span class="srow-v">'+types[x.t]+' · '+x.km+' km</span></div>');}
+    if(patch.daily_workouts){out.push("<b style='display:block;margin-top:12px'>Menu latihan harian</b>");for(const x of patch.daily_workouts)out.push('<div class="srow" style="display:block"><b>'+esc(x.date)+' · '+esc(x.title)+'</b><div class="muted">'+esc(x.type)+' · '+(x.km||0)+' km</div><div>'+esc(x.description)+'</div>'+(x.steps||[]).map(z=>'<div>• '+esc(z)+'</div>').join("")+'</div>');}
+    if(patch.race_strategy){const x=patch.race_strategy;out.push('<b style="display:block;margin-top:12px">Strategi lomba · '+esc(x.date)+' · '+x.distance+' km</b>');out.push(x.segments.map(z=>'<div class="srow"><span class="srow-t">'+esc(z.name)+'</span><span class="srow-v">'+z.distance+' km · '+esc(z.pace)+'/km</span></div><div class="muted">'+esc(z.cue)+'</div>').join(""));}
+    return out.join("");
+  }
   const RS_MCP_EDITABLE = ["rest","restManual","lthrC","ltpC","max","age","birthDate","weight"];
   async function loadRunSenseProposals() {
     const box = $("#rsMcpProposals"); if (!box) return;
@@ -6189,7 +6197,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       if (!items.length) { box.innerHTML = '<p class="muted">Tidak ada usulan yang menunggu persetujuan.</p>'; return; }
       const esc = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
       box.innerHTML = items.map(p => {
-        const rows = Object.entries(p.patch || {}).map(([k,v]) => {
+        const rows = p.kind === "runsense_training" ? renderTrainingProposal(p) : Object.entries(p.patch || {}).map(([k,v]) => {
           const before = p.before && p.before[k] != null ? p.before[k] : "—";
           return '<div class="srow"><span class="srow-t">' + esc(k) + '</span><span class="srow-v">' + esc(before) + ' → <b>' + esc(v) + '</b></span></div>';
         }).join("");
@@ -6206,12 +6214,17 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       const decision = await r.json();
       if (approve) {
         const p = decision.proposal;
-        if (!p || p.kind !== "runsense_profile" || !p.patch) throw new Error("Usulan tidak ditemukan atau formatnya tidak didukung.");
-        for (const [k,v] of Object.entries(p.patch)) {
-          if (!RS_MCP_EDITABLE.includes(k)) throw new Error("Field tidak diizinkan: " + k);
-          state[k] = v;
-        }
+        if (!p || !p.patch) throw new Error("Usulan tidak ditemukan atau formatnya tidak didukung.");
+        if (p.kind === "runsense_training") {
+          const patch=p.patch;
+          if(patch.weekly_plan){state.plan=patch.weekly_plan;localStorage.setItem("runsense_plan",JSON.stringify(state.plan));}
+          if(patch.daily_workouts){state.workouts=state.workouts||{};for(const x of patch.daily_workouts)state.workouts[x.date]={day:x.date,title:x.title,type:x.type,km:x.km,description:x.description,steps:x.steps||[],text:[x.title,x.description,...(x.steps||[])].join("\n"),savedAt:Date.now(),source:"AI-approved"};}
+          if(patch.race_strategy){const x=patch.race_strategy;state.raceStrategy={version:1,date:x.date,distance:x.distance,targetSeconds:x.targetSeconds,targetPace:x.targetPace,goalLabel:state.raceGoal,segments:x.segments,createdAt:Date.now(),eventId:null,sentAt:null,source:"AI-approved"};localStorage.setItem("runsense_race_strategy",JSON.stringify(state.raceStrategy));}
+        } else if (p.kind === "runsense_profile") {
+          for (const [k,v] of Object.entries(p.patch)) { if (!RS_MCP_EDITABLE.includes(k)) throw new Error("Field tidak diizinkan: " + k); state[k] = v; }
+        } else throw new Error("Jenis usulan tidak didukung.");
         persist();
+        if(p.kind==="runsense_training"){renderPlanUI();renderRaceMenu();}
         await syncRunSenseMcp();
         if (box) box.textContent = "Usulan diterapkan. Memuat ulang RunSense…";
         location.reload();
