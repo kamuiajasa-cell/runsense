@@ -6179,6 +6179,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     } catch (err) { if (msg) msg.textContent = "Sinkron gagal: " + (err && err.message ? err.message : "periksa koneksi internet"); return false; }
   }
   function renderTrainingProposal(p) {
+    const esc = value => String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
     const patch=p.patch||{},out=[];
     if(patch.weekly_plan){const names=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],types={auto:"Auto",easy:"Easy",quality:"Quality",long:"Long run",rest:"Istirahat"};out.push("<b>Perubahan kalender mingguan</b>");for(const [d,x] of Object.entries(patch.weekly_plan))out.push('<div class="srow"><span class="srow-t">'+names[+d]+'</span><span class="srow-v">'+types[x.t]+' · '+x.km+' km</span></div>');}
     if(patch.daily_workouts){out.push("<b style='display:block;margin-top:12px'>Menu latihan harian</b>");for(const x of patch.daily_workouts)out.push('<div class="srow" style="display:block"><b>'+esc(x.date)+' · '+esc(x.title)+'</b><div class="muted">'+esc(x.type)+' · '+(x.km||0)+' km</div><div>'+esc(x.description)+'</div>'+(x.steps||[]).map(z=>'<div>• '+esc(z)+'</div>').join("")+'</div>');}
