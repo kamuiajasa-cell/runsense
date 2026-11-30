@@ -6120,6 +6120,75 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     } catch (_) {}
   }
 
+  /* MCP read-only bridge: complete RunSense snapshot */
+  const RUNSENSE_MCP_BASE = "https://runnow2.kamui-aja-sa.workers.dev";
+  let rsMcpTimer = 0;
+  const rsMcpCode = () => localStorage.getItem("runsense_mcp_sync") || "";
+  const rsMcpToken = () => localStorage.getItem("runsense_mcp_token") || "";
+  const rsMcpUrl = () => rsMcpToken() ? RUNSENSE_MCP_BASE + "/api/mcp/readonly/" + rsMcpToken() : "";
+  function renderRunSenseMcpUI() {
+    const status = $("#rsMcpStatus"), url = $("#rsMcpUrl");
+    if (status) status.textContent = rsMcpCode() && rsMcpToken() ? "Aktif · baca saja" : "Belum aktif";
+    if (url) url.value = rsMcpUrl();
+  }
+  function runSenseMcpSnapshot() {
+    const data = { ...state };
+    delete data.apiKey;
+    const storage = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !/^(runsense_|rs_)/.test(key) || /(key|token|secret|auth|password|mcp_sync|mcp_token)/i.test(key)) continue;
+      const raw = localStorage.getItem(key);
+      try { storage[key] = JSON.parse(raw); } catch (_) { storage[key] = raw; }
+    }
+    return Object.assign(data, { __app: "RunSense", __schema: "runsense-state-v1", __syncedAt: Date.now(), __storage: storage });
+  }
+  function queueRunSenseMcpSync() {
+    if (!rsMcpCode() || !rsMcpToken()) return;
+    clearTimeout(rsMcpTimer);
+    rsMcpTimer = setTimeout(() => syncRunSenseMcp(), 2200);
+  }
+  async function syncRunSenseMcp() {
+    const code = rsMcpCode(), token = rsMcpToken(), msg = $("#rsMcpMsg");
+    if (!code || !token) { if (msg) msg.textContent = "Aktifkan konektor terlebih dahulu."; renderRunSenseMcpUI(); return false; }
+    if (state.apiKey === "demo") { if (msg) msg.textContent = "Data demo tidak pernah dikirim."; return false; }
+    if (msg) msg.textContent = "Mengirim seluruh data RunSense…";
+    try {
+      const payload = JSON.stringify(runSenseMcpSnapshot());
+      if (payload.length > 24e6) throw new Error("Data melebihi batas 24 MB. Kurangi riwayat stream lama sebelum sinkron.");
+      const base = localStorage.getItem("runsense_mcp_st") || "0";
+      const response = await fetch(RUNSENSE_MCP_BASE + "/api/data", {
+        method: "PUT",
+        headers: { "content-type": "application/json", "x-sync-code": code, "x-base": base, "x-mcp": token },
+        body: payload
+      });
+      if (response.status === 409) throw new Error("Data online lebih baru daripada perangkat ini. Buka RunSense di perangkat yang terakhir menyinkronkan data.");
+      if (!response.ok) throw new Error("Server MCP menolak sinkron (" + response.status + "). Periksa koneksi dan deployment Worker.");
+      const result = await response.json();
+      localStorage.setItem("runsense_mcp_st", String(result.t || Date.now()));
+      if (msg) msg.textContent = "✓ Seluruh data tersinkron · " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      renderRunSenseMcpUI();
+      return true;
+    } catch (err) { if (msg) msg.textContent = "Sinkron gagal: " + (err && err.message ? err.message : "periksa koneksi internet"); return false; }
+  }
+  async function activateRunSenseMcp() {
+    if (!rsMcpCode() || !rsMcpToken()) {
+      const bytes = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map((x) => x.toString(16).padStart(2, "0")).join(""); };
+      localStorage.setItem("runsense_mcp_sync", bytes(24));
+      localStorage.setItem("runsense_mcp_token", bytes(32));
+      localStorage.setItem("runsense_mcp_st", "0");
+    }
+    renderRunSenseMcpUI();
+    await syncRunSenseMcp();
+  }
+  async function copyRunSenseMcpUrl() {
+    const url = rsMcpUrl();
+    if (!url) { if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Aktifkan konektor terlebih dahulu."; return; }
+    try { await navigator.clipboard.writeText(url); if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "URL MCP berhasil disalin."; }
+    catch (_) { const input = $("#rsMcpUrl"); if (input) { input.focus(); input.select(); } if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Pilih lalu salin URL di atas."; }
+  }
+  Object.assign(window, { activateRunSenseMcp, syncRunSenseMcp, copyRunSenseMcpUrl });
+
   function restore() {
     loadPlan();
     try { const f = JSON.parse(localStorage.getItem("runsense_flag") || "null"); state.flag = f && f.lv ? f : null; } catch (_) { state.flag = null; }
