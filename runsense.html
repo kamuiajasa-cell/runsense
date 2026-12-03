@@ -20,7 +20,8 @@
   } catch (e) {}
 })();
 </script>
-<style>html.rs-boot #screen-setup{display:none!important}
+<style id="runsense-styles">
+html.rs-boot #screen-setup{display:none!important}
 
 
 /* Kalender rencana: pekan digeser horizontal, bukan ditumpuk vertikal. */
@@ -32,15 +33,9 @@
 .training-week .prg-row span{min-width:0;flex:1}
 .training-week .prg-row span b{font-size:12px}
 .training-week .prg-row> b{max-width:48%;font-size:11.5px;overflow-wrap:anywhere}
-</style>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="RunSense">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<style>
+
+/* ---- stylesheet layer boundary ---- */
+
 :root, :root[data-theme="dark"] {
   --primary: #C6FF38;
   --primary-dim: rgba(198,255,56,.14);
@@ -1129,10 +1124,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
 .bar-row .bt i{display:block;height:100%;border-radius:99px}
 .bar-row b{text-align:right;font-size:13px;color:var(--text,inherit)}
 .bar-big{grid-template-columns:92px 1fr 56px}.bar-big .bt{height:12px}.bar-big b{font-size:20px}
-</style>
 
+/* ---- stylesheet layer boundary ---- */
 
-<style id="runsense-visual-system">
 /* RunSense visual system: satu keluarga kartu, hierarki ditentukan fungsi. */
 :root{
  --rs-space:12px;
@@ -1411,10 +1405,12 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   #screen-me .sfield .chip{padding-left:11px;padding-right:11px}
 }
 
-</style>
-<style>.race-layout .sg{margin:0}.race-note,.race-strategy-empty{font-size:12.5px;line-height:1.55;color:var(--grey);margin-top:10px}.race-segment{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--card-border)}.race-segment b{font-size:13px}.race-segment span{display:block;color:var(--grey);font-size:12px;margin-top:3px}.race-eval-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--card-border);font-size:13px}.race-eval-row span{color:var(--grey)}.race-status{font-size:13px;line-height:1.5;margin:8px 0}.race-status.good{color:var(--primary)}.race-status.warn{color:var(--yellow)}</style>
+/* ---- stylesheet layer boundary ---- */
 
-<style id="progress-layout-cleanup">
+.race-layout .sg{margin:0}.race-note,.race-strategy-empty{font-size:12.5px;line-height:1.55;color:var(--grey);margin-top:10px}.race-segment{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--card-border)}.race-segment b{font-size:13px}.race-segment span{display:block;color:var(--grey);font-size:12px;margin-top:3px}.race-eval-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--card-border);font-size:13px}.race-eval-row span{color:var(--grey)}.race-status{font-size:13px;line-height:1.5;margin:8px 0}.race-status.good{color:var(--primary)}.race-status.warn{color:var(--yellow)}
+
+/* ---- stylesheet layer boundary ---- */
+
 /* Progres: satu hierarki visual, tanpa panel bertingkat yang saling bersaing. */
 .progress-layout{gap:12px}
 .progress-layout>#periodizationBody,
@@ -1463,10 +1459,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   .progress-layout .prg-mix .pm b{font-size:14px}
   .progress-layout .prg-row{font-size:12.5px}
 }
-</style>
 
+/* ---- stylesheet layer boundary ---- */
 
-<style id="runsense-final-visual-system">
 /* RunSense: satu sistem visual final. Lapisan ini menormalkan aturan historis
    tanpa mengubah markup, perhitungan latihan, atau integrasi data. */
 :root,:root[data-theme="dark"]{
@@ -1642,7 +1637,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   <div id="screen-setup" class="screen active">
     <div class="content setup-layout">
       <header class="setup-brand"><div class="brand-mark"><img src="icons/icon-192.png" alt="RunSense"></div><div><div class="brand">RunSense</div><div class="subtitle">Pahami latihanmu. Temukan ritmemu.</div></div></header>
-      <section class="setup-intro"><span class="eyebrow">PERSONAL RUNNING COACH</span><h1>Build your<br><em>stronger self.</em></h1><p data-hero-sub>Hubungkan data latihanmu. RunSense mengubah aktivitas menjadi arahan yang bisa kamu jalani.</p></section>
+      <section class="setup-intro"><span class="eyebrow">PENDAMPING LATIHAN LARI</span><h1>Bangun diri<br><em>lebih kuat.</em></h1><p data-hero-sub>Hubungkan data latihanmu. RunSense mengubah aktivitas menjadi arahan yang bisa kamu jalani.</p></section>
       <div class="setup-panel">
 
         <div id="connStatus" class="status-line">Koneksi langsung ke Intervals.icu (tanpa server lokal)</div>
