@@ -1465,13 +1465,183 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
 }
 </style>
 
+
+<style id="runsense-final-visual-system">
+/* RunSense: satu sistem visual final. Lapisan ini menormalkan aturan historis
+   tanpa mengubah markup, perhitungan latihan, atau integrasi data. */
+:root,:root[data-theme="dark"]{
+  --primary:#C6FF38;
+  --primary-dim:rgba(198,255,56,.13);
+  --bg:#0A0A0A;
+  --card:#1B1D1A;
+  --grey:#A0A39A;
+  --light-grey:#D9DDD3;
+  --tx:#F5F6F2;
+  --yellow:#F0B84B;
+  --red:#F06B65;
+  --nav-border:rgba(255,255,255,.09);
+  --input-ph:rgba(160,163,154,.58);
+  --card-border:rgba(255,255,255,.075);
+  --el:rgba(255,255,255,.045);
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --primary:#719D16;
+  --primary-dim:rgba(113,157,22,.12);
+  --bg:#F4F5F0;
+  --card:#FFFFFF;
+  --grey:#687064;
+  --light-grey:#424A3E;
+  --tx:#20251D;
+  --yellow:#A87512;
+  --red:#C44740;
+  --nav-border:rgba(25,35,18,.12);
+  --input-ph:rgba(104,112,100,.55);
+  --card-border:rgba(25,35,18,.09);
+  --el:rgba(25,35,18,.045);
+  color-scheme:light;
+}
+html,body{background:var(--bg);color:var(--tx)}
+body{font-family:var(--font);line-height:1.45}
+.app{width:100%;max-width:480px;min-height:100dvh;background:var(--bg)}
+.screen{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px));animation-duration:.18s}
+.content{
+  width:100%;padding:22px 18px 30px!important;
+  display:flex;flex-direction:column;gap:14px;
+}
+.content>*{min-width:0;margin-top:0!important;margin-bottom:0!important}
+.page-hero{padding:0!important}
+.page-hero .eyebrow,.eyebrow{font-size:10px;letter-spacing:.13em;font-weight:800}
+.page-title{font-size:clamp(29px,8vw,34px)!important;line-height:1.04!important;letter-spacing:-1.15px!important;margin:9px 0 5px!important}
+.page-hero p{font-size:13px;line-height:1.55;color:var(--grey);max-width:38ch}
+.home-hero .page-title{font-size:clamp(31px,8.5vw,36px)!important}
+.home-hero-top{margin-bottom:2px}
+.section-kicker{font-size:10px;letter-spacing:.12em;color:var(--grey)}
+/* Card surfaces share one radius, border and shadow; only the workout hero leads. */
+.card,.prg-card,.hist-card,.hcard,.sa-card,.setup-panel,.sgroup,.filter-dock,.me-id{
+  background:var(--card)!important;
+  border:1px solid var(--card-border)!important;
+  border-radius:17px!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.055)!important;
+}
+.card,.prg-card,.hist-card,.hcard,.sa-card{padding:15px!important}
+.hero,#mainCard>.card:first-child,#mainCard .hero{
+  border-radius:20px!important;padding:18px!important;
+  background:var(--card)!important;
+  border:1px solid var(--card-border)!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.09)!important;
+}
+#mainCard,#historyList,#progressBody,#periodizationBody,.session-analysis{gap:12px!important}
+#mainCard>*,#historyList>*,#progressBody>*,#periodizationBody>*{min-width:0}
+.card.quiet{background:var(--card)!important}
+.insight,.prg-insight,.sa-read,.review-note,.race-note,.race-strategy-empty{
+  border-radius:11px!important;line-height:1.5;
+}
+.label{font-size:10px;letter-spacing:.1em;margin-bottom:7px}
+.card .body-line,.card .week{margin-top:10px!important}
+.hist-sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.hist-sum .hs{min-width:0;padding:10px 3px!important;border-radius:12px!important;background:var(--el)!important}
+.hist-sum .hs b{font-size:clamp(13px,3.8vw,16px);overflow-wrap:anywhere}
+.hist-sum .hs span{font-size:10px;line-height:1.25}
+.hcard{padding:13px!important}
+.hcard-mid .t{font-size:15px;line-height:1.3;min-width:0}
+.hcard-st{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.hcard-st b{font-size:clamp(11px,3.4vw,14px);white-space:normal;overflow-wrap:anywhere}
+.hcard-st span{font-size:9.5px;line-height:1.2}
+.hcard.hd::before,.hcard.lg::before,.hcard.ok::before{background:var(--primary)}
+.ch.lg{background:var(--primary-dim);color:var(--primary)}
+/* Progres: one vertical rhythm and no nested card-on-card appearance. */
+.progress-layout{gap:13px!important}
+.progress-layout .prg-card{padding:15px!important;box-shadow:0 3px 12px rgba(0,0,0,.055)!important}
+.progress-layout .prg-card h4{font-size:14px;line-height:1.4}
+.progress-layout .prg-card .sub{font-size:11.5px;line-height:1.45}
+.progress-layout .prg-mix{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.progress-layout .prg-mix .pm{padding:9px 5px;border-radius:11px;background:var(--el)!important}
+.progress-layout .prg-mix .pm b{font-size:15px}
+.progress-layout .prg-mix .pm span{font-size:10px;line-height:1.25}
+.progress-layout .prg-row{font-size:12.5px;gap:8px}
+.progress-layout .prg-row span{min-width:0}
+.progress-layout .prg-row b{overflow-wrap:anywhere}
+.progress-layout .progress-extras .sg{padding:14px!important;border-radius:17px!important;background:var(--card)!important;border:1px solid var(--card-border)!important;box-shadow:0 3px 12px rgba(0,0,0,.055)!important}
+.progress-layout .prg-card svg{max-width:100%;height:auto}
+.training-calendar-track{margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+.training-week{flex-basis:min(88%,320px);border-radius:13px}
+/* Settings: compact grouped sections; controls remain easy to tap. */
+#screen-me .content{gap:15px!important;padding:22px 18px calc(100px + env(safe-area-inset-bottom,0px))!important}
+#screen-me .page-title{font-size:32px!important}
+#screen-me .sg{gap:7px!important}
+#screen-me .sg-t{font-size:10px!important;letter-spacing:.11em}
+#screen-me .sgroup{border-radius:16px!important;padding:0 14px!important;box-shadow:none!important}
+#screen-me .srow{min-height:60px;column-gap:9px}
+#screen-me .srow-t{font-size:13px!important;line-height:1.35}
+#screen-me .srow-s,#screen-me .srow-hint,#screen-me .hint{font-size:11px;line-height:1.45}
+#screen-me .srow input:not([type=checkbox]),#screen-me input:not([type=checkbox]),#screen-me select{
+  border:1px solid var(--card-border)!important;background:var(--el)!important;color:var(--tx)!important;
+  border-radius:10px!important;min-height:42px!important;font-size:13px!important;
+}
+#screen-me .sfield{gap:9px;padding:13px 0}
+#screen-me .style-option{min-height:58px}
+#screen-me .plan-row{min-height:50px}
+#screen-me .sactions{padding:10px 0 13px}
+#screen-me .sactions .btn,#screen-me .sfield .btn{min-height:42px}
+/* Controls, focus and navigation. */
+input,select,textarea{max-width:100%;font:inherit}
+button,.btn,.chip,.ty-chip,.style-option{transition:background-color .15s ease,border-color .15s ease,opacity .15s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--primary)!important;outline-offset:2px;
+}
+.btn{min-height:46px;border-radius:12px;font-size:13px}
+.btn-primary{background:var(--primary)!important;color:#111!important;box-shadow:none!important}
+.btn-outline{border:1px solid var(--card-border)!important;background:transparent}
+.chip{min-height:36px;padding:8px 13px;font-size:12px;border-radius:999px}
+.chip.active,.ty-chip.on{background:var(--primary)!important;color:#10140b!important;border-color:var(--primary)!important}
+.bottom-nav{
+  width:100%;max-width:480px;min-height:62px;
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom,0px))!important;
+  background:color-mix(in srgb,var(--bg) 96%,transparent)!important;
+  border-top:1px solid var(--nav-border)!important;
+}
+.nav-item{flex:1;min-width:0;padding:5px 4px!important;gap:3px;font-size:10px}
+.nav-item svg{width:21px;height:21px}
+.nav-item.active{color:var(--primary)}
+.modal{border-radius:19px 19px 0 0!important;padding:19px 16px calc(18px + env(safe-area-inset-bottom,0px))!important}
+.modal-bg{padding-top:env(safe-area-inset-top,0px)}
+/* Remove accidental legacy navy/blue treatment and align charts with the lime system. */
+.brand-mark,.avatar-mark{background:var(--card)!important;border:1px solid color-mix(in srgb,var(--primary) 28%,var(--card-border))!important;box-shadow:none!important}
+#mainCard>.card,#mainCard .card{background:var(--card)!important}
+.sa-line.cad{stroke:var(--primary)}
+.sa-cad circle{fill:var(--primary)}
+.bar-row .bt,.prg-bar{background:var(--el)}
+/* Narrow phones: prevent clipped labels, cramped stats and horizontal page overflow. */
+@media(max-width:370px){
+  .content{padding-left:14px!important;padding-right:14px!important;gap:12px}
+  #screen-me .content{padding-left:14px!important;padding-right:14px!important}
+  .hist-sum{gap:5px}
+  .hist-sum .hs span{font-size:9px}
+  .hcard-st{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:8px}
+  .hcard-st b{font-size:13px}
+  .hcard-st span{font-size:10px}
+  #screen-me .sgroup{padding-left:11px!important;padding-right:11px!important}
+  #screen-me .srow{grid-template-columns:27px minmax(0,1fr) minmax(88px,auto);column-gap:7px}
+  #screen-me .srow input:not([type=checkbox]){max-width:108px}
+  #screen-me .plan-row{grid-template-columns:34px minmax(0,1fr) 58px!important;gap:6px!important}
+  .progress-layout .prg-mix .pm b{font-size:13px}
+}
+@media(min-width:600px){
+  .app{border-left:1px solid var(--card-border);border-right:1px solid var(--card-border)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 </head>
 <body>
 <div class="app">
   <!-- SETUP -->
   <div id="screen-setup" class="screen active">
     <div class="content setup-layout">
-      <header class="setup-brand"><div class="brand-mark"><img src="icons/icon-192.png" alt="RunSense"></div><div><div class="brand">RunSense</div><div class="subtitle">Your running, understood.</div></div></header>
+      <header class="setup-brand"><div class="brand-mark"><img src="icons/icon-192.png" alt="RunSense"></div><div><div class="brand">RunSense</div><div class="subtitle">Pahami latihanmu. Temukan ritmemu.</div></div></header>
       <section class="setup-intro"><span class="eyebrow">PERSONAL RUNNING COACH</span><h1>Build your<br><em>stronger self.</em></h1><p data-hero-sub>Hubungkan data latihanmu. RunSense mengubah aktivitas menjadi arahan yang bisa kamu jalani.</p></section>
       <div class="setup-panel">
 
@@ -5514,7 +5684,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     const t = localStorage.getItem("runsense_theme") || "dark";
     document.documentElement.dataset.theme = t;
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = t === "light" ? "#EFF4FB" : "#07152D";
+    if (meta) meta.content = t === "light" ? "#F4F5F0" : "#0A0A0A";
     document.querySelectorAll("#btnTheme").forEach((btn) => {
       btn.textContent = t === "light" ? "☀" : "◐";
     });
