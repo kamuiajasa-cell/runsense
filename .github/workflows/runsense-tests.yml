@@ -24,8 +24,8 @@ jobs:
         run: node tests/adaptive-coach.synthetic.test.js
       - name: Test Friel training engine regression rules
         run: node tests/friel-engine.regression.test.js
-      - name: Test workout pipeline with synthetic data
-        run: node tests/workout-pipeline.synthetic.test.js
+      - name: Test Friel coach card on the home screen
+        run: node tests/friel-coach-card.test.js
       - name: Test session analysis with synthetic data
         run: node tests/session-analysis.synthetic.test.js
       - name: Test LTHR zone consistency with synthetic data

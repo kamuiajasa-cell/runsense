@@ -1497,10 +1497,8 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       <div class="race-line" id="raceLine"></div>
       <div class="section-kicker"><span>YOUR TRAINING</span><i></i><span>01</span></div>
       <div id="mainCard"></div>
+      <div class="card" id="frielCard" style="display:none"></div>
       <div class="insight" id="autoLine" style="display:none"></div>
-      <div class="card" id="vxCard" style="display:none"><div id="vxBody"></div></div>
-      <div class="card" id="strCard" style="display:none"></div>
-      <div class="card" id="lrnCard" style="display:none"></div>
       <div class="card" id="reviewCard" style="display:none">
         <div class="label">Ringkasan lari hari ini</div>
         <div id="reviewBody"></div>
@@ -1510,7 +1508,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
           <div class="row"><span>Kesiapan</span><b id="rdy">—</b></div>
           <div class="row"><span>Minggu ini</span><b id="wkTxt">—</b></div>
         </div>
-        <div class="strength-week" id="homeStrengthWeek" style="display:none"></div>
         <div class="body-line" id="bodyLine" style="display:none"></div>
         <div class="week" id="weekDays"></div>
         <p class="trend" id="trendTxt"></p>
@@ -1535,17 +1532,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       <header class="page-hero progress-hero" data-hero="progress"><span class="eyebrow">PERKEMBANGAN LARIMU</span><div class="page-title">Perkembangan<br><em>larimu.</em></div><p data-hero-sub>Ringkasan perkembangan lari berdasarkan data yang tersedia.</p></header>
       <div class="filter-dock"><span>PERIODE</span><div class="fchips" id="prgChips"></div></div>
       <div id="periodizationBody"></div>
-      <div id="raceProgramBody">
-        <section class="sg"><div class="sg-t">Strategi lomba</div><div class="sgroup">
-          <div class="row"><span>Jarak</span><b id="raceMenuDistance">—</b></div><div class="row"><span>Tanggal</span><b id="raceMenuDate">—</b></div><div class="row"><span>Target</span><b id="raceMenuGoal">—</b></div><div class="row"><span>Pace rata-rata</span><b id="raceMenuPace">—</b></div><p class="race-note" id="raceMenuReadiness"></p>
-          <div id="raceStrategyBody">Strategi belum dibuat.</div><button class="btn btn-primary" id="btnRaceSend" type="button" onclick="sendRaceStrategy()" disabled>Kirim strategi ke jam</button>
-        </div></section>
-        <section class="sg"><div class="sg-t">Evaluasi pascalomba</div><div class="sgroup"><div id="raceEvaluation"><p class="race-note">Evaluasi muncul setelah aktivitas lomba tersinkron.</p></div><button class="btn btn-outline" type="button" onclick="refreshRaceEvaluation()">Periksa aktivitas lomba</button></div></section>
-      </div>
       <div id="progressBody"></div>
       <section class="progress-extras" aria-label="Metrik tambahan">
-        <div class="sg" id="prgCap"><div class="sg-t">Kapasitas &amp; beban</div><div class="sgroup"><div class="sblock rows" style="padding:4px 0"><div class="row"><span>RAI · kemampuan lari</span><b id="raiValue">—</b></div><div class="row"><span>Max METs</span><b id="afMets">—</b></div><div class="row"><span>CTL / ATL / TSB</span><b id="advLoad">—</b></div><div class="row"><span>LTHR · LTPace</span><b id="advLt">—</b></div></div></div></div>
-        <div class="sg"><div class="sg-t">Pace terbaik · 90 hari</div><div class="sgroup"><div class="sblock" id="bestSeg"></div></div></div>
+        <div class="sg" id="prgCap"><div class="sg-t">Beban &amp; ambang</div><div class="sgroup"><div class="sblock rows" style="padding:4px 0"><div class="row"><span>CTL / ATL / TSB</span><b id="advLoad">—</b></div><div class="row"><span>LTHR · LTPace</span><b id="advLt">—</b></div></div></div></div>
       </section>
     </div>
   </div>
@@ -1636,33 +1625,12 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
         <div class="sg-t">Koneksi data</div>
         <div class="sgroup">
           <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 007 0l3-3a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-3 3a5 5 0 007 7l1-1"/></svg></span><span class="srow-t">Intervals.icu</span><b class="srow-v" id="meSync">—</b></div>
-          <div class="srow"><span class="sic n"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6l.7-3h4.6l.7 3M9 18l.7 3h4.6l.7-3"/></svg></span><span class="srow-t">Jam</span><span class="srow-v">Lewat Intervals.icu</span></div>
           <div class="sactions">
             <button type="button" class="btn btn-outline sm" onclick="syncNow()">Sinkron ulang</button>
-            <button type="button" class="btn btn-outline sm" data-native hidden onclick="openJam()">Jam &amp; koneksi</button>
-            <button type="button" class="btn btn-outline sm" data-native hidden onclick="openPengaturan()">Pengaturan jam &amp; aplikasi</button>
           </div>
         </div>
       </div>
 
-      <div class="sg">
-        <div class="sg-t">Konektor AI (MCP)</div>
-        <div class="sgroup">
-          <div class="srow"><span class="srow-t">Status koneksi</span><b class="srow-v" id="rsMcpStatus">Belum aktif</b></div>
-          <div class="srow-body"><p>Hubungkan RunSense ke asisten AI. Data aktivitas, wellness, profil, rencana, strategi lomba, stream, jurnal, dan pengaturan yang tersimpan akan dikirim melalui HTTPS. API key Intervals.icu tidak ikut dikirim. AI dapat mengusulkan revisi kalender latihan mingguan, menu sesi per tanggal, strategi lomba, dan pengaturan profil. Semua usulan harus kamu setujui sebelum diterapkan.</p></div>
-          <label class="srow-t" for="rsMcpUrl">URL MCP · salin ke konektor AI</label>
-          <input id="rsMcpUrl" type="text" readonly placeholder="Aktifkan konektor untuk membuat URL">
-          <div class="sactions">
-            <button type="button" class="btn btn-primary sm" onclick="activateRunSenseMcp()">Aktifkan &amp; sinkronkan</button>
-            <button type="button" class="btn btn-outline sm" onclick="regenerateRunSenseMcpUrl()">Buat URL baru</button>
-            <button type="button" class="btn btn-outline sm" onclick="syncRunSenseMcp()">Sinkronkan sekarang</button>
-            <button type="button" class="btn btn-outline sm" onclick="copyRunSenseMcpUrl()">Salin URL</button>
-          </div>
-          <div class="srow-s" id="rsMcpMsg" role="status" aria-live="polite">Belum ada data yang dikirim ke server MCP.</div>
-          <div class="srow" style="margin-top:14px"><span class="srow-t">Usulan perubahan dari AI</span><button type="button" class="btn btn-outline sm" onclick="loadRunSenseProposals()">Periksa usulan</button></div>
-          <div id="rsMcpProposals" aria-live="polite"><p class="muted">Belum ada usulan yang dimuat.</p></div>
-        </div>
-      </div>
       <div class="sg">
         <div class="sg-t">Tampilan</div>
         <div class="sgroup">
@@ -1678,28 +1646,13 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       <div class="sg">
         <div class="sg-t">Cara kerja coach</div>
         <div class="sgroup">
-          <div class="srow-body"><p>Coach membaca lari, detak, dan beban latihanmu dari Intervals.icu, lalu memilih sesi hari ini: lari, run-walk, jalan, atau istirahat. Semua hitungan tetap jalan di belakang layar.</p></div>
+          <div class="srow-body"><p>Coach membaca lari, detak, dan beban latihanmu dari Intervals.icu, lalu memilih sesi hari ini dengan metode Joe Friel: fase Persiapan, Base, Build, Peak, Taper, pekan pemulihan siklus 3:1, dan maksimal dua hari stres per pekan. Sesi keras hanya muncul bila kondisimu mengizinkan.</p></div>
         </div>
       </div>
 
       
 
       <button type="button" class="btn btn-outline btn-danger" onclick="if(confirm('Hapus data lokal dan keluar?'))logout()">Reset data &amp; logout</button>
-    </div>
-  </div>
-
-  <!-- HEALTH CONNECT: hanya ditampilkan oleh shim native di APK RunSense -->
-  <div id="screen-healthconnect" class="screen">
-    <div class="content profile-layout">
-      <header class="page-hero"><span class="eyebrow">KONEKSI KESEHATAN</span><div class="page-title">Health<br><em>Connect.</em></div><p>Kelola izin dan kirim data latihan serta wellness RunSense ke Health Connect.</p></header>
-      <div class="sg">
-        <div class="sg-t">Sinkronisasi kesehatan</div>
-        <div class="sgroup" id="rsHcGroup">
-          <div class="srow" id="rsHcMount"><span class="sic n"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg></span><span class="srow-t">Health Connect<span class="srow-s">Memeriksa dukungan perangkat…</span></span><b class="srow-v">—</b></div>
-          <div class="sactions" id="rsHcActions"></div>
-        </div>
-      </div>
-      <div class="hint" style="margin-top:14px">RunSense mengirim data dari Intervals.icu ke Health Connect. Aplikasi lain dapat membaca data tersebut sesuai izin yang kamu berikan. RunSense tidak membaca data Health Connect.</div>
     </div>
   </div>
 
@@ -1720,10 +1673,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-3.33 0-8 1.67-8 5v1h16v-1c0-3.33-4.67-5-8-5z"/></svg>
       Saya
     </button>
-    <button class="nav-item" id="hcNav" data-screen="healthconnect" onclick="showScreen('healthconnect')" hidden>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg>
-      Health
-    </button>
   </nav>
 </div>
 
@@ -1736,28 +1685,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   </div>
 </div>
 
-<div class="modal-bg" id="watchModal" onclick="if(event.target===this)closeWatch()">
-  <div class="modal">
-    <h3 id="watchTitle">Kerjakan di jam</h3>
-    <div class="sub" id="watchSub"></div>
-    <textarea id="watchText" readonly onfocus="this.select()"></textarea>
-    <div class="watch-status" id="watchStatus"></div>
-    <button class="btn btn-primary" type="button" id="btnWatchSend" onclick="sendWatch()">Kirim ke Intervals.icu</button>
-    <button class="btn btn-outline" type="button" style="margin-top:8px" onclick="copyWatch()">Salin teks</button>
-    <button class="btn btn-primary" type="button" id="btnWatchDirect" style="margin-top:8px;display:none" onclick="sendDirect()">Kirim ke jam Huawei</button>
-    <button class="btn btn-outline" type="button" id="btnWatchShare" style="margin-top:8px;display:none" onclick="shareWatch()">Bagikan</button>
-    <button class="btn btn-outline" type="button" style="margin-top:8px" onclick="closeWatch()">Tutup</button>
-  </div>
-</div>
-
-<div class="modal-bg" id="jamModal" onclick="if(event.target===this)closeJam()">
-  <div class="modal">
-    <h3>Jam</h3>
-    <div class="sub">Koneksi, data, dan sensor</div>
-    <div id="jamBody"></div>
-    <button class="btn btn-outline" type="button" style="margin-top:16px" onclick="closeJam()">Tutup</button>
-  </div>
-</div>
 
 <div class="loading-overlay" id="loading">
   <div class="spinner"></div>
@@ -1832,7 +1759,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     src: "",        // "watch" = tanpa Intervals.icu
     hwLast: 0,      // terakhir data jam masuk
     sx: {},         // icuId -> ringkasan stream + interval aktual
-    hx: {},         // icuId -> stream mentah terolah untuk Health Connect
     workouts: {}    // yyyy-mm-dd -> rencana segmen yang dibuat RunSense sebelum latihan
   };
 
@@ -1852,10 +1778,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   const today = () => d0(Date.now());
   const dayN = (ms) => ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][new Date(ms).getUTCDay()];
   const fmtDate = (d) => d.toISOString().slice(0, 10);
-  const formatPace = (sec) => {
-    const tot = Math.round(sec), m = Math.floor(tot / 60), s = tot % 60;
-    return m + ":" + String(s).padStart(2, "0");
-  };
   const formatTime = (sec) => {
     const tot = Math.round(sec), m = Math.floor(tot / 60), s = tot % 60;
     return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
@@ -2860,7 +2782,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     rotateHero(name);
     requestAnimationFrame(() => window.scrollTo(0, rsScrollPositions[target.id] || 0));
     if (name === "progress" && window.renderProgress) renderProgress();
-    if (name === "progress") { renderRaceMenu(); renderPeriodization(); }
+    if (name === "progress") { renderPeriodization(); }
   }
   window.addEventListener("popstate", (event) => {
     const modal = document.querySelector(".modal-bg.show");
@@ -2943,216 +2865,10 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     return res.json();
   }
 
-  async function icuPost(path, body) {
-    const res = await fetch("https://intervals.icu/api/v1/" + path.replace(/^\//, ""), {
-      method: "POST",
-      headers: {
-        Authorization: "Basic " + btoa("API_KEY:" + state.apiKey),
-        "Content-Type": "application/json",
-        Accept: "application/json"
-      },
-      body: JSON.stringify(body)
-    });
-    if (res.status === 401 || res.status === 403) throw new Error("API key ditolak");
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    return res.json();
-  }
 
   /* ---------- Workout compiler: rekomendasi coach -> workout terstruktur Intervals.icu ---------- */
   let watchR = null;
   let watchDateOverride = null;
-  function buildWorkout(r) {
-    const title = String(r && r.title || "Sesi lari");
-    const duration = String(r && r.duration || "");
-    let lines = Array.isArray(r && r.wl) ? r.wl.slice() : null;
-    let expectedSteps = 0;
-
-    // Konversi seluruh rekomendasi yang belum memiliki WL menjadi sintaks native Intervals.icu.
-    if (!lines) {
-      lines = [];
-      const steps = Array.isArray(r && r.steps) ? r.steps : [];
-      const hr = String(r && r.hr || "");
-      const zone = /zone\s*1\s*[–-]\s*2/i.test(hr) ? "Z1-Z2 HR"
-        : /zone\s*2/i.test(hr) ? "Z2 HR"
-        : /zone\s*3\s*[–-]\s*4/i.test(hr) ? "Z3-Z4 HR"
-        : /zone\s*4/i.test(hr) ? "Z4 HR"
-        : /zone\s*1/i.test(hr) ? "Z1 HR" : "";
-      const dur = (s) => {
-        const x = String(s || "");
-        const mm = x.match(/(\d+)\s*(?:mnt|menit|min)\b/i);
-        const ss = x.match(/(\d+)\s*(?:dtk|detik|sec|s)\b/i);
-        return (mm ? (+mm[1]) + "m" : "") + (ss ? (+ss[1]) + "s" : "");
-      };
-      const repeat = (n, work, rest, workCue, restCue, workTarget, restTarget) => {
-        lines.push("", String(n) + "x", "- " + workCue + " " + work + (workTarget ? " " + workTarget : ""),
-          "- " + restCue + " " + rest + (restTarget ? " " + restTarget : ""), "");
-        expectedSteps += 2;
-      };
-      for (const item of steps) {
-        if (!Array.isArray(item)) continue;
-        const label = String(item[0] || "Inti"), detail = String(item[1] || "");
-        const isWarm = /pemanasan|warm.?up/i.test(label);
-        const isCool = /pendinginan|cool.?down/i.test(label);
-        const section = isWarm ? "Warmup" : isCool ? "Cooldown" : "Main Set";
-        const runWalk = detail.match(/(\d+)\s*[×x]\s*\(\s*(\d+)\s*(?:mnt|menit|min)\s*lari\s*\+\s*(\d+)\s*(mnt|menit|min|dtk|detik|s)\s*jalan\s*\)/i);
-        if (runWalk) {
-          lines.push(section);
-          const workUnit = /^(dtk|detik|s)$/i.test(runWalk[4]) ? "s" : "m";
-          repeat(+runWalk[1], +runWalk[2] + workUnit, +runWalk[3] + (/^(dtk|detik|s)$/i.test(runWalk[4]) ? "s" : "m"),
-            "Lari", "Jalan", zone, "");
-          continue;
-        }
-        const strides = detail.match(/(\d+)\s*[×x]\s*(\d+)\s*(dtk|detik|s)\s*strides?/i);
-        if (strides && !isWarm && !isCool) {
-          const rest = detail.match(/jeda(?:\s*jalan)?\s*(\d+)\s*(?:mnt|menit|min)/i);
-          lines.push(section);
-          repeat(+strides[1], +strides[2] + "s", (rest ? +rest[1] : 1) + "m", "Strides", "Jalan", "", "");
-          continue;
-        }
-        const interval = detail.match(/(\d+)\s*[×x]\s*(\d+)\s*(?:mnt|menit|min)/i);
-        if (interval && !isWarm && !isCool) {
-          const rest = detail.match(/jeda\s*(\d+)\s*(?:mnt|menit|min)/i);
-          lines.push(section);
-          repeat(+interval[1], +interval[2] + "m", (rest ? +rest[1] : 1) + "m", "Kerja", "Pemulihan", zone || "Z3-Z4 HR", "Z1-Z2 HR");
-          continue;
-        }
-        const d = dur(detail);
-        if (!d) {
-          // Catatan non-durasi (strides/nutrisi/batas) tetap ikut terkirim sebagai catatan, bukan step palsu.
-          if (detail) lines.push("# " + label + ": " + detail);
-          continue;
-        }
-        lines.push(section, "- " + (isWarm ? "Mudah " : isCool ? "Mudah " : "") + d +
-          (isWarm ? " Z1-Z2 HR" : isCool ? " Z1 HR" : (zone ? " " + zone : "")));
-        expectedSteps++;
-      }
-    } else {
-      expectedSteps = lines.filter(x => /^\s*-\s*\d/.test(String(x))).length;
-    }
-
-    // Normalisasi spasi dan validasi: jangan pernah kirim workout kosong/setengah jadi.
-    lines = lines.map(x => String(x == null ? "" : x).trimEnd());
-    const description = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
-    const parsedLineCount = (description.match(/^\s*-\s*.+$/gm) || []).length;
-    const head = title + " · " + duration + (r && r.pace && r.pace !== "—" ? " · " + r.pace : "");
-    const structured = !!description && expectedSteps > 0 && parsedLineCount > 0;
-    const fullText = head + "\n\n" + description;
-    return { structured, expectedSteps, text: fullText, segments: parsePlannedWorkout(fullText) || [] };
-  }
-  function buildIntervalsWorkoutEvent(r, day, description) {
-    return {
-      category: "WORKOUT",
-      start_date_local: day + "T00:00:00",
-      type: r && r.stage === 1 ? "Walk" : "Run",
-      name: "RunSense · " + String(r && r.title || "Sesi"),
-      description: String(description || "")
-    };
-  }
-  function hasStructuredWorkout(event, expectedSteps) {
-    const doc = event && event.workout_doc;
-    if (!doc || !Array.isArray(doc.steps) || !doc.steps.length) return false;
-    // Intervals.icu stores a repeat group as ONE parent step with nested steps.
-    // Count leaf steps recursively; comparing only doc.steps.length rejects valid workouts.
-    const countLeaves = (steps) => (steps || []).reduce((n, step) => {
-      if (!step || typeof step !== "object") return n;
-      return n + (Array.isArray(step.steps) && step.steps.length
-        ? countLeaves(step.steps)
-        : (step.duration != null || step.distance != null ? 1 : 0));
-    }, 0);
-    const actualSteps = countLeaves(doc.steps);
-    return actualSteps > 0 && (!Number.isFinite(expectedSteps) || actualSteps >= expectedSteps);
-  }
-  function setWatchStatus(msg, bad) {
-    const el = $("#watchStatus");
-    if (!el) return;
-    el.textContent = msg || "";
-    el.style.color = bad ? "var(--accent)" : "var(--muted)";
-  }
-  function openWatch(r, dayOverride) {
-    watchR = r;
-    watchDateOverride = dayOverride || null;
-    const w = buildWorkout(r);
-    $("#watchTitle").textContent = "Kerjakan di jam";
-    $("#watchSub").textContent = w.structured
-      ? "Kirim ke Intervals.icu, lalu tarik dari jam lewat sinkron Intervals. Atau salin teks ke workout builder."
-      : "Sesi ini berupa langkah teks. Salin atau kirim sebagai catatan workout.";
-    $("#watchText").value = w.text;
-    setWatchStatus(w.structured ? "" : "Workout belum bisa dikirim sebagai sesi terstruktur. Periksa detail sesi terlebih dahulu.", !w.structured);
-    const send = $("#btnWatchSend");
-    send.disabled = !w.structured;
-    send.textContent = w.structured ? "Kirim ke Intervals.icu" : "Struktur belum lengkap";
-    $("#btnWatchShare").style.display = navigator.share ? "" : "none";
-    // Jalur resmi RunSense tetap melalui Intervals.icu -> Huawei Health -> jam.
-    const dr = $("#btnWatchDirect");
-    if (dr) { dr.style.display = native() && toCourse(r) ? "" : "none"; dr.disabled = false; }
-    send.style.display = state.apiKey && w.structured ? "" : "none";
-    if (!state.apiKey) $("#watchSub").textContent = native() ? "Tanpa Intervals.icu. Kirim langsung ke jam Huawei, atau salin teks steps." : "Hubungkan Intervals.icu untuk mengirim workout terstruktur, atau salin teks steps.";
-    $("#watchModal").classList.add("show");
-  }
-  function closeWatch() { $("#watchModal").classList.remove("show"); }
-  async function sendWatch() {
-    if (!watchR) return;
-    if (!state.apiKey) { setWatchStatus("Tanpa Intervals.icu. Pakai Salin teks atau kirim langsung ke jam."); return; }
-    if (state.apiKey === "demo") { setWatchStatus("Mode demo: tidak dikirim. Pakai Salin teks."); return; }
-    const send = $("#btnWatchSend");
-    send.disabled = true;
-    setWatchStatus("Mengirim…");
-    try {
-      const d = new Date();
-      const day = watchDateOverride || (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"));
-      const built = buildWorkout(watchR);
-      if (!built.structured) throw new Error("Workout belum memiliki tahapan terstruktur yang valid.");
-      const created = await icuPost("athlete/0/events", buildIntervalsWorkoutEvent(watchR, day, $("#watchText").value));
-      // Baca ulang event agar status sukses hanya diberikan setelah Intervals.icu membentuk workout_doc.
-      let verified = created;
-      if (created && created.id != null) {
-        try { verified = await icuGet("athlete/0/events/" + encodeURIComponent(created.id)); } catch (_) {}
-      }
-      const doc = verified && verified.workout_doc;
-      if (!hasStructuredWorkout(verified, built.expectedSteps)) {
-        setWatchStatus("Event sudah masuk kalender Intervals.icu, tetapi struktur workout belum terbentuk. Jangan kirim ulang; periksa format workout di kalender.", true);
-        send.textContent = "Perlu pemeriksaan";
-        send.disabled = false;
-        return;
-      }
-      const workoutDay = day;
-      state.workouts = state.workouts || {};
-      state.workouts[workoutDay] = {
-        day:workoutDay,title:String(watchR && watchR.title || "Sesi lari"),
-        text:built.text,segments:built.segments||[],steps:doc.steps||[],
-        eventId:verified.id||created.id||null,savedAt:Date.now()
-      };
-      if (watchDateOverride && state.raceStrategy && state.raceStrategy.date === workoutDay) { state.raceStrategy.eventId=verified.id||created.id||null; state.raceStrategy.sentAt=Date.now(); state.raceStrategy.workoutText=built.text; try{localStorage.setItem("runsense_race_strategy",JSON.stringify(state.raceStrategy));}catch(_){} }
-      // Simpan rencana lokal terlebih dahulu agar analisis nanti tidak bergantung pada kalender.
-      persist();
-      setWatchStatus("Terverifikasi & rencana segmen disimpan di perangkat · " + doc.steps.length + " blok. Berikutnya sinkronkan Intervals.icu ke Huawei Health lalu jam.");
-      send.textContent = "Terkirim & terverifikasi";
-    } catch (e) {
-      const off = /fetch|network|Failed/i.test(String(e.message));
-      setWatchStatus(off ? "Tidak ada koneksi. Pakai Salin teks dulu." : "Gagal kirim: " + (e.message || e) + ". Pakai Salin teks.", true);
-      send.disabled = false;
-    }
-  }
-  async function copyWatch() {
-    const ta = $("#watchText");
-    const txt = ta.value;
-    let ok = false;
-    try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(txt); ok = true; } } catch (_) {}
-    if (!ok) {
-      // Fallback untuk WebView/APK yang tidak mengizinkan Clipboard API
-      try {
-        ta.removeAttribute("readonly");
-        ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length);
-        ok = document.execCommand("copy");
-      } catch (_) {}
-      ta.setAttribute("readonly", "");
-    }
-    setWatchStatus(ok ? "Tersalin." : "Gagal menyalin otomatis. Teks sudah terpilih, tekan lama lalu Salin.", !ok);
-  }
-  async function shareWatch() {
-    try { await navigator.share({ title: "Workout hari ini", text: $("#watchText").value }); }
-    catch (e) { if (e && e.name !== "AbortError") setWatchStatus("Bagikan gagal. Pakai Salin teks.", true); }
-  }
 
   /* ---------- Analisis stream (fade, start kencang, decoupling, zona) ---------- */
   const sxBusy = {};
@@ -3517,136 +3233,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     const wkH=wk.filter(q=>q.hr>0),workO=wkH.length?{hr:wkH.reduce((n,q)=>n+q.hr*q.duration,0)/wkH.reduce((n,q)=>n+q.duration,0)}:undefined;
     return segments.length?{segments,minutes,cadenceChecks,cadenceDiagnostics,planSource:"local-plan",cadenceBasis:"running-only",runOnly:rc?rc.runOnly:undefined,walkShare:unplanned,work:workO}:null;
   }
-    async function findRunSenseWorkout(act) {
-    const d=new Date(act[0]),day=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-    const events=await icuGet("athlete/0/events.json?oldest="+day+"&newest="+day+"&category=WORKOUT");
-    const candidates=(Array.isArray(events)?events:[]).filter(e=>e&&e.category==="WORKOUT"&&/^RunSense\s*[·-]/i.test(String(e.name||"")));
-    if(!candidates.length)return null;
-    const name=String(act[7]||"").toLowerCase();
-    return candidates.find(e=>name.includes(String(e.name||"").replace(/^RunSense\s*[·-]\s*/i,"").toLowerCase()))||candidates[0];
-  }
-  /* ---------- Mesin data turunan Health Connect dari stream mentah Intervals ---------- */
-  const hxBusy = {};
-  function hxCardio(a) {
-    return /run|walk|hike|cycl|bike|ride|swim|row|elliptical|cardio|rope|skipping/i.test(String(a && (a[12] || a[1]) || ""));
-  }
-  function hxStreamArray(raw, name) {
-    const src = raw && !Array.isArray(raw) && Array.isArray(raw.streams) ? raw.streams : raw;
-    if (Array.isArray(src)) {
-      const o = src.find(x => x && (x.type === name || x.name === name));
-      return o && Array.isArray(o.data) ? o.data : null;
-    }
-    const o = src && (src[name] || src[name + ".json"]);
-    return Array.isArray(o) ? o : o && Array.isArray(o.data) ? o.data : null;
-  }
-  function hxDate(ms) {
-    const d = new Date(ms);
-    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-  }
-  function hxAnalyze(raw, a) {
-    const time=hxStreamArray(raw,"time"), hr=hxStreamArray(raw,"heartrate");
-    const cadence=hxStreamArray(raw,"cadence"), distance=hxStreamArray(raw,"distance");
-    if (!time || time.length < 3) return null;
-    const L=lthrNow(), edges=L>0?lthrZoneEdges():[];
-    const zoneSec=[0,0,0,0,0,0,0], samples=[];
-    let activitySteps=0, cadenceSec=0, stride=null, hrSec=0;
-    const isWalk=/walk|hike/i.test(String(a[12]||a[1]||""));
-    for(let i=1;i<time.length;i++){
-      const t0=Number(time[i-1]),t1=Number(time[i]),dt=t1-t0;
-      if(!Number.isFinite(t0)||!Number.isFinite(t1)||dt<=0||dt>30) continue;
-      if(hr&&hr.length===time.length){
-        const h0=Number(hr[i-1]),h1=Number(hr[i]);
-        const h=(h0>40&&h0<240&&h1>40&&h1<240)?(h0+h1)/2:(h0>40&&h0<240?h0:h1);
-        if(h>40&&h<240){
-          hrSec+=dt;
-          if(edges.length){const z=edges.findIndex(b=>h<b);zoneSec[z<0?6:z]+=dt;}
-          if(i%5===0)samples.push({t:Math.round(Number(a[0])+t1*1000),hr:Math.round(h)});
-        }
-      }
-      if(cadence&&cadence.length===time.length){
-        const c=(Number(cadence[i-1])+Number(cadence[i]))/2;
-        if(c>35&&c<230&&(isWalk||a[1]==="run")){
-          activitySteps+=c*dt/60; cadenceSec+=dt;
-        }
-      }
-    }
-    if(isWalk&&cadenceSec>=Math.min(180,(Number(a[2])||0)*60*.35)&&activitySteps>0&&Number(a[3])>0){
-      const candidate=Number(a[3])*1000/activitySteps;
-      if(candidate>=.35&&candidate<=1.15)stride=candidate;
-    }
-    return {
-      checkedAt:Date.now(),version:1,hrCoverageSec:Math.round(hrSec),
-      zoneSeconds:edges.length?zoneSec.map(Math.round):null,
-      hrSamples:samples.slice(0,5000),activitySteps:cadenceSec>0?Math.round(activitySteps):null,
-      cadenceCoverageSec:Math.round(cadenceSec),walkStrideM:stride
-    };
-  }
-  async function ensureHealthStreams() {
-    if(!state.apiKey||state.apiKey==="demo")return 0;
-    const cutoff=Date.now()-365*864e5;
-    const todo=(state.acts||[]).filter(a=>a&&a[9]&&!/^hw/.test(String(a[9]))&&a[0]>=cutoff&&hxCardio(a))
-      .sort((a,b)=>b[0]-a[0]).filter(a=>{
-        const h=state.hx[String(a[9])];
-        return !h||h.version!==1||Date.now()-(h.checkedAt||0)>7*864e5;
-      }).slice(0,8);
-    let done=0;
-    for(const a of todo){
-      const id=String(a[9]);if(hxBusy[id])continue;hxBusy[id]=1;
-      try{
-        const raw=await icuGet("activity/"+encodeURIComponent(id)+"/streams.json?types=time,heartrate,cadence,distance");
-        const h=hxAnalyze(raw,a);
-        if(h)state.hx[id]=h;
-        else state.hx[id]={version:1,checkedAt:Date.now(),noUsableStream:true};
-        done++;
-      }catch(_){/* kegagalan API tidak diubah menjadi data nol */}
-      delete hxBusy[id];
-    }
-    const keys=Object.keys(state.hx);
-    if(keys.length>500)keys.sort((a,b)=>(state.hx[a].checkedAt||0)-(state.hx[b].checkedAt||0)).slice(0,keys.length-500).forEach(k=>delete state.hx[k]);
-    if(done)persist();
-    return done;
-  }
-  function deriveHealthDaily() {
-    const wellness=state.wellness||[], acts=state.acts||[], hx=state.hx||{};
-    const strideRows=Object.values(hx).map(x=>Number(x.walkStrideM)).filter(x=>x>=.35&&x<=1.15).sort((a,b)=>a-b);
-    const stride=strideRows.length?strideRows[Math.floor(strideRows.length/2)]:0;
-    const byDay=new Map();
-    wellness.forEach(w=>{if(w&&w.id)byDay.set(String(w.id).slice(0,10),{date:String(w.id).slice(0,10),steps:Number(w.steps)||0});});
-    const dayActs=new Map();
-    acts.forEach(a=>{
-      if(!a||!a[9])return;
-      const day=hxDate(a[0]),list=dayActs.get(day)||[];list.push(a);dayActs.set(day,list);
-    });
-    const out=[];
-    byDay.forEach((d,key)=>{
-      const list=dayActs.get(key)||[];
-      const locomotion=list.filter(a=>/run|walk|hike/i.test(String(a[12]||a[1]||"")));
-      const measured=locomotion.length>0&&locomotion.every(a=>{
-        const h=hx[String(a[9])];return h&&Number(h.activitySteps)>0&&Number(h.cadenceCoverageSec)>=Math.min(180,Number(a[2])*60*.35);
-      });
-      const activitySteps=measured?locomotion.reduce((n,a)=>n+Number(hx[String(a[9])].activitySteps),0):0;
-      const activityDistance=list.reduce((n,a)=>n+(Number(a[3])>0?Number(a[3])*1000:0),0);
-      if(stride>0&&d.steps>0&&measured){
-        const residual=Math.max(0,d.steps-activitySteps);
-        d.distanceMeters=Math.round(activityDistance+residual*stride);
-        d.distanceMethod="activity_distance_plus_residual_steps_x_personal_walk_stride";
-        d.walkStrideMeters=Math.round(stride*1000)/1000;
-        d.activitySteps=activitySteps;
-      }
-      out.push(d);
-    });
-    return out;
-  }
-  function deriveHealthWeek() {
-    const from=Date.now()-7*864e5, sums=[0,0,0,0,0,0,0];let coverage=0,activities=0;
-    (state.acts||[]).forEach(a=>{
-      if(!a||a[0]<from||!a[9]||!hxCardio(a))return;
-      const h=state.hx[String(a[9])];if(!h||!Array.isArray(h.zoneSeconds))return;
-      h.zoneSeconds.forEach((v,i)=>sums[i]+=Number(v)||0);
-      coverage+=Number(h.hrCoverageSec)||0;activities++;
-    });
-    return {zoneMinutes:sums.map(v=>Math.round(v/60*10)/10),coverageMinutes:Math.round(coverage/60),activities,lthr:lthrNow()};
-  }
 
   async function ensureStream(a, full) {
     if (!a || !a[9] || !state.apiKey || state.apiKey === "demo") return;
@@ -3843,7 +3429,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       ]);
 
       const added = mergeActs(Array.isArray(acts) ? acts : []);
-      dedupeActs();
 
       if (Array.isArray(well)) {
         const map = new Map((state.wellness || []).map((w) => [w.id, w]));
@@ -3902,10 +3487,8 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
         state.icuStepsDays = stepDays;
       }
 
-      await ensureHealthStreams();
       state.icuLast = Date.now();
       persist();
-      try { window.RSBridge && window.RSBridge.push(); } catch (_) {}
       setSync(
         `Sinkron · ${added} baru/diubah · ${state.icuStepsDays || 0} hari langkah · ${state.icuName || "OK"} · ${new Date(state.icuLast).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}` +
           (state.hwLast ? ` · Jam ${new Date(state.hwLast).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}` : ""),
@@ -3935,7 +3518,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     const p = state.plan && state.plan[dow];
     return p && p.t && p.t !== "auto" ? { t: p.t, km: Number(p.km) || 0 } : null;
   }
-  function hasPlan() { return PLAN_DAYS.some((d) => planOf(d[0])); }
   function planWeekKm() {
     return PLAN_DAYS.reduce((s, d) => s + ((state.plan[d[0]] && Number(state.plan[d[0]].km)) || 0), 0);
   }
@@ -3958,21 +3540,18 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     const km = Number(state.raceDist) || 0, pace = km > 0 ? sec / km : 0;
     return sec > 0 && pace >= 150 && pace <= 1200 ? sec : 0;
   }
-  function raceTargetPace() { const sec = parseRaceTime(state.raceGoal); return sec > 0 && state.raceDist > 0 ? sec / state.raceDist : 0; }
   function setRaceX() {
     state.raceDist = +$("#raceDist").value || 0;
     state.raceGoal = ($("#raceGoal").value || "").trim();
     const sec = parseRaceTime(state.raceGoal), hint = $("#raceGoalHint");
     if (hint) hint.textContent = !state.raceGoal ? "Opsional. Format mm:ss atau jj:mm:ss." : sec ? "Pace rata-rata sasaran: " + mp(sec / state.raceDist / 60) + " /km. Bukan jaminan prediksi." : "Format atau target tidak valid untuk jarak ini. Contoh 55:00 atau 1:05:00.";
     try { localStorage.setItem("runsense_racex", JSON.stringify({ d: state.raceDist, g: state.raceGoal })); } catch (_) {}
-    queueRunSenseMcpSync();
     applyLater();
   }
   function setRw() {
     const pt = (v, d) => { const m = /^(\d{1,2}):(\d{2})$/.exec((v || "").trim()); const t = m ? +m[1] * 60 + +m[2] : 0; return m && +m[2] < 60 && t >= 10 ? t : d; };
     state.rw = { on: $("#rwOn").checked, run: pt($("#rwRun").value, 225), walk: pt($("#rwWalk").value, 30) };
     try { localStorage.setItem("runsense_rw", JSON.stringify(state.rw)); } catch (_) {}
-    queueRunSenseMcpSync();
     applyLater();
   }
   function racePhase() {
@@ -4043,60 +3622,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     renderPlanUI();
     applyLater();
   }
-  // API sempit untuk runsense-bridge.js (opsional): hanya baca + terapkan rencana, tidak menyentuh API key.
-  window.RSApi = {
-    snapshot() {
-      let rec = null, ready = null, ctx = null;
-      try { rec = designToday(); } catch (_) {}
-      try { ready = readiness(); } catch (_) {}
-      try { ctx = adaptiveContext(); } catch (_) {}
-      const clean = (o) => { try { return JSON.parse(JSON.stringify(o, (k, v) => (typeof v === "function" || v instanceof Element ? undefined : v))); } catch (_) { return null; } };
-      const strip = (t) => String(t == null ? "" : t).replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim().slice(0, 320);
-      const r1 = (v) => (typeof v === "number" && isFinite(v) ? Math.round(v * 100) / 100 : v);
-      // Analisa 3 lari terakhir: review app + split per km + drift, bukan sekadar rata-rata.
-      const runs = (state.acts || []).filter((x) => x[1] === "run" && x[3] > 0).sort((x, y) => y[0] - x[0]).slice(0, 3).map((x) => {
-        let rev = null, ty = null;
-        try { rev = reviewRun(x); } catch (_) {}
-        try { ty = detectType(x).type; } catch (_) {}
-        const sx = x[9] && state.sx ? state.sx[String(x[9])] : null;
-        const has = !!(sx && !sx.none);
-        return clean({
-          startLocal: new Date(x[0]).toLocaleString("sv-SE"), type: ty, minutes: r1(x[2]), km: r1(x[3]), avgHr: x[4] ? Math.round(x[4]) : null,
-          review: rev && (rev.headline || rev.summary || (rev.sections || []).length) ? {
-            tone: rev.tone, headline: strip(rev.headline), summary: strip(rev.summary),
-            sections: (rev.sections || []).map((sec) => ({ title: strip(sec.title), notes: (sec.notes || []).map((n) => strip(n.text)).filter(Boolean).slice(0, 8) }))
-          } : null,
-          score: (() => { try { const sc = runScore(x, sx, rev); return sc ? { total: sc.score, parts: sc.parts } : null; } catch (_) { return null; } })(), streamAvailable: has,
-          splits: has && sx.splits ? sx.splits.map((q) => ({ km: q.km, paceMinPerKm: r1(q.pace), hr: q.hr ? Math.round(q.hr) : null })) : null,
-          drift: has ? { dec: sx.dec || null, fade: sx.fade || null, fast: sx.fast || null } : null,
-          runOnly: has ? sx.runOnly || null : null, walkShare: has ? r1(sx.walkShare) : null,
-          movingPart: has ? sx.mv || null : null, best: has ? sx.best || null : null,
-          segments: has && Array.isArray(sx.segments) ? sx.segments.slice(0, 24).map((g) => ({ type: g.type, sec: Math.round(g.duration), m: Math.round(g.distance), hr: g.hr ? Math.round(g.hr) : null, cad: g.cadence || null })) : null
-        });
-      });
-      let stg = null; try { stg = stage().s; } catch (_) {}
-      const well = (state.wellness || []).slice(-14).map((w) => {
-        const o = {};
-        Object.keys(w).forEach((k) => { const v = w[k]; if (v !== null && v !== undefined && v !== false && k !== "sportInfo" && k !== "updated" && k !== "locked") o[k] = v; });
-        return o;
-      });
-      return {
-        ts: Date.now(), goal: state.goal, race: state.race, heat: state.heat, flag: state.flag, stage: stg,
-        plan: state.plan, lthr: state.lthrC || null, max: state.max, age: state.age, weight: state.weight,
-        coach: clean({ readiness: ready, today: rec && { status: rec.status, title: rec.title, duration: rec.duration, hr: rec.hr, pace: rec.pace, tag: rec.tag, reason: rec.reason, steps: rec.steps }, adaptive: ctx && { acute: ctx.acute, prevWeekly: ctx.prevWeekly, ratio: ctx.ratio, hard7: ctx.hard7, hardRpe: ctx.hardRpe, heavyLegs: ctx.heavyLegs, avgRpe: ctx.avgRpe, volumeFactor: ctx.volumeFactor, notes: ctx.notes, qualityCaution: ctx.qualityCaution, strengthCaution: ctx.strengthCaution } }),
-        runs: runs,
-        // acts: [ms, tipe, menit, km, hrRata, ...] — 60 hari terakhir, tanpa stream mentah
-        acts: (state.acts || []).filter((x) => x[0] >= Date.now() - 60 * 864e5).map((x) => x.slice(0, 6)),
-        wellness: clean(well)
-      };
-    },
-    setPlan(d, f, v) { setPlan(d, f, v); },
-    setRules(r) { window.__RS_RULES = r || null; applyLater(); }
-  };
   function setRace(v) {
     state.race = v || "";
     try { localStorage.setItem("runsense_race", state.race); } catch (_) {}
-    queueRunSenseMcpSync();
     renderPlanUI();
     applyLater();
   }
@@ -4181,7 +3709,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     let k = 1;
     if (heat) k += 0.06;
     if (score < 55 || (au && au.warn)) k += 0.04;
-    k += ttK();
     return { lo: lo * k, hi: hi * k, src, base: b, meta: b && easyMeta ? easyMeta : null };
   }
   /* Hills dipakai hanya kalau medan latihanmu memang berbukit: median >= 8 m/km di 28 hari terakhir. */
@@ -4398,7 +3925,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     const todayFeel=FEEL&&FEEL.today?FEEL.today[ymd()]:null;
     const todayLegsHeavy=!!(todayFeel&&todayFeel.savedDate===ymd()&&todayFeel.legs>=2);
     // Guard typeof keeps isolated synthetic tests of adaptiveContext() independent of the UI strength module.
-    const strength = typeof strengthLoad48h === "function" ? strengthLoad48h() : { legLoad: 0, caution: false };
+    const strength = { legLoad: 0, caution: false };
     // Tahap awal strength tidak memengaruhi coach; baru dosis kaki menengah-tinggi dalam 48 jam diberi guardrail ringan.
     const strengthCaution = strength.caution;
     // Tanggapan spesifik sesi quality: RPE/kaki menentukan apakah dosis boleh naik.
@@ -4714,7 +4241,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   }
 
   /* ---------- Tampilan gabungan: kerangka auto-8 + mesin file 5 ---------- */
-  let histF = "week", walkOnlyOn = false, whyOpen = false, curRec = null, profT = null;
+  let histF = "week", walkOnlyOn = false, whyOpen = true, curRec = null, profT = null;
 
   function feelTarget(r) {
     if (!r || r.rested || r.status === "rest") return "";
@@ -4750,108 +4277,75 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     return p.toLowerCase();
   }
 
-  function renderActivityMetrics() {
-    const host = $("#activityMetricsBody");
-    if (!host) return;
-    const DAY = 864e5, now = Date.now();
-    const dateKey = ms => {
-      const d = new Date(ms);
-      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-    };
-    const todayKey = dateKey(now);
-    const weekStart = new Date(); weekStart.setHours(0, 0, 0, 0);
-    weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7));
-    const weekMs = +weekStart;
-    const acts = (state.acts || []).filter(a => a && Number.isFinite(+a[0]) && +a[0] >= weekMs && +a[0] <= now);
-    const wellness = state.wellness || [];
-    const wellByDay = new Map(wellness.map(w => [String(w.id || "").slice(0, 10), w]));
-    const sum = (arr, ix) => arr.reduce((n, a) => n + (Number(a[ix]) > 0 ? Number(a[ix]) : 0), 0);
-    const kmToday = sum(acts.filter(a => dateKey(+a[0]) === todayKey), 3);
-    const cardioActs = acts.filter(a => /run|walk|hike|cycl|bike|ride|swim|row|elliptical|cardio|rope|skipping/.test(String(a[12] || a[1] || '').toLowerCase()));
-    const minsWeek = sum(cardioActs, 2);
-    const kmWeek = sum(acts, 3);
-    const elevWeek = sum(acts, 5);
-    const calRows = acts.filter(a => Number(a[13]) > 0);
-    const kcalWeek = calRows.reduce((n, a) => n + Number(a[13]), 0);
-    const todayActs = acts.filter(a => dateKey(+a[0]) === todayKey);
-    const todayCalRows = todayActs.filter(a => Number(a[13]) > 0);
-    const kcalToday = todayCalRows.reduce((n, a) => n + Number(a[13]), 0);
-    const cardioToday = todayActs.filter(a => /run|walk|hike|cycl|bike|ride|swim|row|elliptical|cardio|rope|skipping/.test(String(a[12] || a[1] || "").toLowerCase()));
-    const stepsToday = Number((wellByDay.get(todayKey) || {}).steps) || 0;
-    const derivedDays = deriveHealthDaily();
-    const derivedToday = derivedDays.find(d => d.date === todayKey) || {};
-    const cardioZones = deriveHealthWeek();
-    const todayWell = wellByDay.get(todayKey) || {};
-    const sleepSecs = Number(todayWell.sleepSecs || todayWell.sleep_seconds || 0);
-    const sleepStamp = (value, isStart) => {
-      if (value == null || value === "") return 0;
-      const n = Number(value);
-      if (Number.isFinite(n) && n > 0) return n > 1e12 ? n : n > 1e9 ? n * 1000 : 0;
-      const raw = String(value).trim();
-      const parsed = Date.parse(raw);
-      if (Number.isFinite(parsed)) return parsed;
-      const tm = raw.match(/^(\\d{1,2}):(\\d{2})(?::(\\d{2}))?$/);
-      if (!tm) return 0;
-      const base = new Date(todayKey + "T00:00:00");
-      base.setHours(Number(tm[1]), Number(tm[2]), Number(tm[3] || 0), 0);
-      if (isStart && Number(tm[1]) >= 12) base.setDate(base.getDate() - 1);
-      return +base;
-    };
-    let sleepStartMs = sleepStamp(todayWell.sleepStartMs || todayWell.sleep_start_ms || todayWell.sleepStart || todayWell.sleep_start || todayWell.sleepStartTime || todayWell.sleep_start_time, true);
-    let sleepEndMs = sleepStamp(todayWell.sleepEndMs || todayWell.sleep_end_ms || todayWell.sleepEnd || todayWell.sleep_end || todayWell.sleepEndTime || todayWell.sleep_end_time, false);
-    if (sleepSecs > 0 && sleepStartMs && !sleepEndMs) sleepEndMs = sleepStartMs + sleepSecs * 1000;
-    if (sleepSecs > 0 && sleepEndMs && !sleepStartMs) sleepStartMs = sleepEndMs - sleepSecs * 1000;
-    const sleepClock = ms => ms > 0 ? new Date(ms).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}) : "Belum ada timestamp";
-    const rhrToday = Number(todayWell.restingHR || 0);
-    const hrvToday = Number(todayWell.hrv || 0);
-    const weightToday = Number(todayWell.weight || 0);
-    const vo2Today = Number(todayWell.vo2max || todayWell.vo2Max || 0);
-    const bodyFatToday = Number(todayWell.bodyFat || 0);
-    const hrRows = acts.filter(a => Number(a[4]) >= 50 && Number(a[4]) <= 230);
-    const avgHr = hrRows.length ? Math.round(hrRows.reduce((n, a) => n + Number(a[4]) * Math.max(1, Number(a[2]) || 1), 0) / hrRows.reduce((n, a) => n + Math.max(1, Number(a[2]) || 1), 0)) : null;
-    const fmt = n => (Math.round(n * 10) / 10).toLocaleString("id-ID");
-    const val = (n, unit) => n > 0 ? fmt(n) + " " + unit : "—";
-    const metric = (label, value, sub) => '<div class="sblock"><div class="label">' + label + '</div><b style="font-size:20px;display:block;letter-spacing:-.03em">' + value + '</b></div>';
-    const days = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i);
-      const key = dateKey(+d), dayActs = acts.filter(a => dateKey(+a[0]) === key);
-      const km = sum(dayActs, 3), mins = sum(dayActs, 2);
-      const calories = dayActs.filter(a => Number(a[13]) > 0).reduce((n, a) => n + Number(a[13]), 0);
-      days.push({ key, label: ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][d.getDay()], km, mins, calories });
+
+  /* ---------- Coach Friel: suara pelatih di Beranda (membaca keluaran RunSenseFrielEngine.inspect) ---------- */
+  const FRIEL_VOICE = {
+    prep: "Kita mulai pelan. Target minggu-minggu ini bukan kebugaran, tapi kebiasaan: lari teratur dan sendi serta tendon terbiasa lagi. Jangan terburu-buru.",
+    base1: "Ini fase membangun fondasi aerobik. Hampir semua lari harus terasa mudah, kamu masih bisa mengobrol. Fondasi yang sabar menentukan setinggi apa bangunan di atasnya.",
+    base2: "Fondasimu sudah ada, sekarang kita perkuat daya tahannya. Tanjakan kecil atau tempo pendek boleh masuk, tapi cukup satu sesi kunci.",
+    base3: "Saatnya mengasah ambang laktat. Satu sesi threshold terukur, sisanya tetap mudah. Kualitas tidak perlu banyak, yang penting dikerjakan dan dipulihkan dengan baik.",
+    build: "Latihan mulai menyerupai lombamu. Satu sesi spesifik per pekan, long run dijaga. Jangan menambah beratnya di semua tempat sekaligus.",
+    peak: "Kerja beratnya sudah kamu lakukan. Sekarang tugasnya menjaga ketajaman tanpa menambah lelah. Lebih sedikit, tapi segar.",
+    taper: "Kebugaran sudah terbentuk dan tidak hilang dalam seminggu. Kurangi volume, tidur cukup, biarkan kaki segar.",
+    race: "Hari lomba. Mulai konservatif, tahan di paruh pertama, lalu tambah di paruh akhir bila tubuh mengizinkan.",
+    transition: "Setelah lomba, istirahatlah. Jalan santai atau lari sangat ringan sampai tubuh dan kepala benar-benar segar."
+  };
+  const FRIEL_PRINCIPLES = [
+    "Hari mudah harus benar-benar mudah, supaya hari keras bisa benar-benar keras.",
+    "Kebugaran terbentuk saat kamu pulih, bukan saat latihan.",
+    "Maksimal dua hari stres dalam seminggu. Hari lainnya mudah atau istirahat.",
+    "Konsistensi mengalahkan heroisme. Jangan menutup latihan yang terlewat dengan sesi keras mendadak.",
+    "Tubuh yang lelah belajar lebih sedikit. Kalau ragu, pilih yang lebih ringan.",
+    "Zona yang usang membuat dosis latihan salah. Ukur ulang LTHR-mu secara berkala.",
+    "Pekan pemulihan bukan kemunduran. Itu bagian dari rencana."
+  ];
+  function frielWeekReview() {
+    const day = 864e5, start = today() - ((new Date().getDay() + 6) % 7) * day, prevStart = start - 7 * day;
+    const sumKm = (a, b) => (state.acts || []).filter((x) => (x[1] === "run" || x[1] === "walk") && d0(x[0]) >= a && d0(x[0]) < b).reduce((s, x) => s + (+x[3] || 0), 0);
+    const cnt = (state.acts || []).filter((x) => x[1] === "run" && +x[3] > 0 && d0(x[0]) >= prevStart && d0(x[0]) < start).length;
+    const last = sumKm(prevStart, start), avg = sumKm(prevStart - 28 * day, prevStart) / 4;
+    if (!(last > 0) && !(avg > 0)) return "";
+    let note = "";
+    if (avg > 0) {
+      const q = last / avg;
+      note = q > 1.2 ? " Lonjakan cukup besar dari biasanya. Jaga hari mudah pekan ini." : q < 0.7 ? " Lebih ringan dari biasanya. Tidak masalah bila memang direncanakan." : " Konsisten, itu yang kita mau.";
     }
-    const maxKm = Math.max(1, ...days.map(d => d.km));
-    const daily = days.map(d => '<div style="display:grid;grid-template-columns:32px 1fr 58px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--card-border)"><span style="font-size:11px;color:var(--grey)">' + d.label + '</span><div style="height:7px;background:var(--el);border-radius:8px;overflow:hidden"><div style="height:100%;width:' + Math.min(100, d.km / maxKm * 100).toFixed(1) + '%;background:var(--primary);border-radius:8px"></div></div><b style="font-size:12px;text-align:right">' + fmt(d.km) + ' km</b></div>').join("");
-    const kcalText = calRows.length ? fmt(kcalWeek) + " kcal" : "Tidak tersedia";
-    const hrText = avgHr ? avgHr + " bpm" : "—";
-    const sleepText = sleepSecs > 0 ? (sleepSecs / 3600).toFixed(1).replace(".", ",") + " jam" : "—";
-    host.innerHTML =
-      '<div class="sgroup" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' +
-      metric("Jarak hari ini", val(kmToday, "km"), "Jarak sesi, bukan total langkah harian") +
-      metric("Kardio hari ini", val(sum(cardioToday, 2), "menit"), cardioToday.length + " sesi kardio") +
-      metric("Kardio minggu ini", val(minsWeek, "menit"), cardioActs.length + " sesi kardio") +
-      metric("Jarak minggu ini", val(kmWeek, "km"), "Semua jenis aktivitas") +
-      metric("Kalori hari ini", todayCalRows.length ? fmt(kcalToday) + " kcal" : "—", "Kalori latihan") +
-      metric("Kalori minggu ini", kcalText, calRows.length ? "Kalori aktivitas Intervals" : "Tidak tersedia dari sumber") +
-      metric("Langkah hari ini", val(stepsToday, "langkah"), "Data wellness") +
-      metric("Jarak harian turunan", derivedToday.distanceMeters ? val(derivedToday.distanceMeters/1000,"km") : "Datanya belum cukup", derivedToday.distanceMeters ? "Jarak dari aktivitas dan langkah harian" : "Perlu stream cadence jalan dan langkah harian") +
-      metric("Kardio zona LTHR · 7 hari", cardioZones.activities ? cardioZones.zoneMinutes.map((v,i)=>"Z"+(i+1)+" "+fmt(v)+"m").join(" · ") : "Belum ada stream HR", cardioZones.activities+" aktivitas · cakupan HR "+fmt(cardioZones.coverageMinutes)+" menit") +
-      metric("Resting HR", val(rhrToday, "bpm"), "Data wellness harian") +
-      metric("HRV RMSSD", val(hrvToday, "ms"), "Data wellness harian") +
-      metric("Berat badan", val(weightToday, "kg"), "Jika tersedia di wellness") +
-      metric("VO₂max", val(vo2Today, "ml/kg/min"), "Jika tersedia di wellness") +
-      metric("Body fat", val(bodyFatToday, "%"), "Jika tersedia di wellness") +
-      metric("Rata-rata HR sesi", hrText, hrRows.length + " aktivitas dengan HR") +
-      metric("Elevasi minggu ini", val(elevWeek, "m"), "Akumulasi aktivitas") +
-      metric("Tidur hari ini", sleepText, "Jika tersedia di wellness") +
-      metric("Mulai tidur", sleepClock(sleepStartMs), sleepStartMs ? "Timestamp sumber atau hasil durasi + waktu batas" : "SleepSecs saja tidak cukup") +
-      metric("Jam bangun", sleepClock(sleepEndMs), sleepEndMs ? "Timestamp sumber atau hasil durasi + waktu batas" : "Belum ada waktu selesai dari sumber") +
-      '</div><div class="label" style="margin-top:16px">Jarak aktivitas · 7 hari terakhir</div>' + daily +
-      '';
+    return "Pekan lalu: " + f1(last) + " km · " + cnt + " lari" + (avg > 0 ? " (rata-rata 4 pekan " + f1(avg) + " km)." : ".") + note;
+  }
+  function renderFrielCoach() {
+    const el = $("#frielCard"); if (!el) return;
+    let info = null;
+    try { info = frielPlanInfo(); } catch (_) {}
+    if (!info || !info.phase || !state.athlete) { el.style.display = "none"; return; }
+    const ph = info.phase, w = info.weekly || {}, rc = info.recovery || {};
+    const label = ({ prep: "Persiapan", base1: "Base 1", base2: "Base 2", base3: "Base 3", build: "Build", peak: "Peak", taper: "Taper", race: "Lomba", transition: "Transisi" })[ph.name] || ph.name;
+    const wk = ph.weekInPhase || ph.week || 1;
+    const cyc = +String(rc.cycle || "3:1").split(":")[0] || 3;
+    const toRec = rc.applies && !rc.isRecoveryWeek ? (cyc + 1) - ((rc.week || 1) % (cyc + 1)) : 0;
+    const voice = rc.isRecoveryWeek
+      ? "Pekan ini pekan pemulihan (siklus " + (rc.cycle || "3:1") + "). Volume turun dan tidak ada sesi kunci. Justru di sinilah kebugaran dari tiga pekan terakhir menempel."
+      : (FRIEL_VOICE[ph.name] || FRIEL_VOICE.base1);
+    const used = info.stressDays || 0, mx = w.maxStressDays || 2;
+    const stress = used >= mx
+      ? "Kamu sudah memakai " + used + " dari " + mx + " hari stres pekan ini. Sisa pekan ini mudah atau istirahat, walau badan terasa kuat."
+      : "Hari stres pekan ini: " + used + " dari " + mx + ".";
+    const pr = FRIEL_PRINCIPLES[Math.floor(today() / 864e5) % FRIEL_PRINCIPLES.length];
+    const row = (k, v) => v ? '<div class="sa-note" style="margin-top:8px"><b>' + k + ':</b> ' + v + '</div>' : "";
+    const rev = frielWeekReview();
+    el.style.display = "";
+    el.innerHTML =
+      '<div class="label">Coach Friel · ' + label + ' · pekan ' + wk + (rc.isRecoveryWeek ? ' · PEMULIHAN' : '') + '</div>' +
+      '<p style="font-size:15px;line-height:1.55;margin:8px 0 6px">' + voice + '</p>' +
+      '<p class="hint" style="margin:0 0 6px">' + stress + (toRec > 0 ? " Pekan pemulihan berikutnya " + (toRec === 1 ? "pekan depan." : toRec + " pekan lagi.") : "") + '</p>' +
+      (rev ? '<p class="hint" style="margin:0 0 6px">' + rev + '</p>' : "") +
+      (w.focus ? row("Fokus fase", w.focus) : "") +
+      (rc.isRecoveryWeek ? "" : row("Sesi kunci", w.qualityType) + row("Long run", w.long)) +
+      row("Hari lain", w.easy) +
+      (info.strengthGuidance ? row("Kekuatan", info.strengthGuidance) : "") +
+      '<div class="insight" style="margin-top:12px">' + pr + '</div>';
   }
 
   function renderAll() {
-    renderActivityMetrics();
     setGreeting();
     const a = state.athlete, g = state.goalEst;
     let r = state.recommendation;
@@ -4892,9 +4386,9 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       let acts;
       if (r.rested) acts = `<button class="btn btn-outline" type="button" onclick="markRest(false)">Batalkan istirahat</button>`;
       else if (r.status === "rest") acts = `<button class="btn btn-primary" type="button" onclick="markRest(true)">Tandai istirahat</button><button class="btn btn-outline" type="button" onclick="setWalk(true)">Jalan santai</button>`;
-      else if (r.walk) acts = `<button class="btn btn-primary" type="button" onclick="openWatch(curRecRef())">Kirim ke jam</button><button class="btn btn-outline" type="button" onclick="setWalk(false)">Kembali ke rencana</button>`;
-      else if (tone === "wn") acts = `<button class="btn btn-primary" type="button" onclick="openWatch(curRecRef())">Kirim ke jam</button><button class="btn btn-outline" type="button" onclick="setWalk(true)">Jalan saja</button>`;
-      else acts = `<button class="btn btn-primary" type="button" onclick="openWatch(curRecRef())">Kirim ke jam</button><button class="btn btn-outline" type="button" onclick="markRest(true)">Lewati, istirahat</button>`;
+      else if (r.walk) acts = `<button class="btn btn-outline" type="button" onclick="setWalk(false)">Kembali ke rencana</button>`;
+      else if (tone === "wn") acts = `<button class="btn btn-outline" type="button" onclick="setWalk(true)">Jalan saja</button>`;
+      else acts = `<button class="btn btn-outline" type="button" onclick="markRest(true)">Lewati, istirahat</button>`;
       const hasWhy = r.reason || (r.steps && r.steps.length);
       const why = whyOpen && hasWhy
         ? `<div class="steps">${(r.steps || []).map(([x, y]) => `<div><b>${x}</b><span>${y}</span></div>`).join("")}</div>` + (r.reason ? `<div class="insight">${r.reason}</div>` : "")
@@ -4907,24 +4401,8 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     }
     const checkin=feelToday(), checkinSaved=checkin.savedDate===ymd();
     $("#mainCard").innerHTML = checkinSaved ? h + `<div style="text-align:center;margin-top:12px"><button class="link" type="button" onclick="feelReopen()">Lihat / ubah check-in hari ini</button></div>` : feelCheckinHTML();
+    renderFrielCoach();
     if (climReady) climHome();
-    strRender();
-
-    /* Konfirmasi jenis sesi */
-    const now = Date.now();
-    const need = (state.acts || []).filter((x) => x[1] === "run" && x[3] >= 1.5 && now - x[0] <= 5 * 864e5 && !state.vx[x[0]]).sort((p, q) => q[0] - p[0]);
-    const vxCard = $("#vxCard");
-    if (need.length) {
-      const w = need[0], d = detectType(w);
-      vxCard.style.display = "block";
-      $("#vxBody").innerHTML =
-        `<div class="label" style="margin-bottom:6px">Jenis lari</div>` +
-        `<p style="font-size:15px;font-weight:600;margin-bottom:4px">${new Date(w[0]).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" })} · ${f1(w[3])} km</p>` +
-        `<p style="font-size:13px;color:var(--grey);margin-bottom:12px">Kelihatannya ini lari ${VX_LB[d.type]} (${d.conf}). ${d.why}. Benar?</p>` +
-        `<button class="btn btn-primary sm" type="button" onclick="setType(${w[0]},'${d.type}')">Ya, ${VX_LB[d.type]}</button>` +
-        `<div class="ty-chips">` + VX_TY.filter((t) => t[0] !== d.type).map((t) => `<button class="ty-chip" type="button" onclick="setType(${w[0]},'${t[0]}')">${t[1]}</button>`).join("") + `</div>` +
-        (need.length > 1 ? `<p style="font-size:12px;color:var(--grey);margin-top:10px">+${need.length - 1} lari lain belum dikonfirmasi.</p>` : "");
-    } else vxCard.style.display = "none";
 
     /* Beranda hanya menampilkan ringkasan lari yang benar-benar terjadi hari ini.
        Analisis per sesi tetap berada di Riwayat melalui detail aktivitas. */
@@ -4951,20 +4429,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
 
     /* Kesiapan, minggu ini, tren */
     $("#rdy").textContent = a.formLabel === "Data kurang" ? "Data belum cukup" : a.formLabel === "Baik" ? "Baik, boleh lari" : a.formLabel === "Lelah" ? "Lelah, hati-hati" : "Cukup";
-    const strengthWeek = $("#homeStrengthWeek");
-    if (strengthWeek) {
-      const entries = PLAN_DAYS.map(([dow, name]) => {
-        const entry = strDayEntry(dow);
-        return entry ? { name, entry } : null;
-      }).filter(Boolean);
-      strengthWeek.style.display = entries.length ? "" : "none";
-      strengthWeek.innerHTML = entries.length
-        ? '<div class="strength-week-title">Strength minggu ini</div><div class="strength-week-list">' +
-          entries.map(({name, entry}) => '<div class="strength-week-item"><span>' + name + '</span><b>' +
-            (entry.s === "done" ? "✓ " : "Lewati · ") + strMenuName(entry.m) + '</b></div>').join("") +
-          '</div>'
-        : "";
-    }
     const start = today() - ((new Date().getDay() + 6) % 7) * 864e5;
     let wkm = 0, ws = 0;
     const days = [];
@@ -5010,7 +4474,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     else if (histF === "month") list = list.filter((x) => { const d = new Date(x.start); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
 
     const fmtDur = (min) => { const t = Math.round(min * 60), h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), sc = t % 60; return h ? h + ":" + String(m).padStart(2, "0") + ":" + String(sc).padStart(2, "0") : m + ":" + String(sc).padStart(2, "0"); };
-    const fmtPace = (min, km) => { if (!(km > 0) || !(min > 0)) return "—"; const p = min / km, m = Math.floor(p), sc = Math.round((p - m) * 60); return (sc === 60 ? m + 1 : m) + ":" + String(sc === 60 ? 0 : sc).padStart(2, "0"); };
     const sumKm = list.reduce((n, x) => n + (+x.act[3] || 0), 0);
     const sumMin = list.reduce((n, x) => n + (+x.act[2] || 0), 0);
     const sumTl = list.reduce((n, x) => n + (x.load || 0), 0);
@@ -5390,7 +4853,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       durHtml = card("Daya tahan", "", '<p class="prg-note">Belum cukup data untuk membaca tren.</p>', "", "");
     }
 
-    if (durRuns.length && durHtml) durHtml = durHtml.replace(/<\/section>$/, fuNote(durRuns) + "</section>");
     const susHtml = card("Keberlanjutan", "Konsistensi dan sinyal pemulihan dibanding baseline pribadi.", consRows + wRows.join(""), susNote, susConf);
 
     /* =============== RINGKASAN =============== */
@@ -5488,7 +4950,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     } catch (_) { nymHtml = ""; }
 
     /* aeroHtml sempat dihitung tapi tidak di-render — diperbaiki di sini */
-    el.innerHTML = summary + capHtml + perfHtml + aeroHtml + durHtml + susHtml + nymHtml + actHtml + dq;
+    el.innerHTML = summary + capHtml + perfHtml + aeroHtml + durHtml + susHtml + actHtml;
     backfillDurability(runs);
     prefetchPace(perfNeed.map(x => ({ act: x }))).then(n => { if (n) renderProgress(); });
   }
@@ -5525,13 +4987,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   document.addEventListener("pointerup", prgTouch);
   document.addEventListener("pointercancel", prgTouch);
 
-
-  /* Buka pengaturan.html (layar native) — tombolnya hanya tampil di APK */
-  async function openPengaturan() {
-    try { await rn("openScreen", "/settings"); }
-    catch (e) { alert(noMethod(e) ? "APK ini belum bisa membuka layar pengaturan." : String((e && e.message) || e)); }
-  }
-  window.openPengaturan = openPengaturan;
 
   function renderMe(a, g) {
     g = g || state.goalEst || {};
@@ -5570,7 +5025,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
 
   /* Aksi */
   function toggleWhy() { whyOpen = !whyOpen; renderAll(); }
-  function setWalk(on) { walkOnlyOn = !!on; whyOpen = false; renderAll(); }
+  function setWalk(on) { walkOnlyOn = !!on; whyOpen = true; renderAll(); }
   function markRest(on) {
     if (on) localStorage.setItem("runsense_rest", ymd()); else localStorage.removeItem("runsense_rest");
     renderAll();
@@ -5606,21 +5061,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   const saMean = (x) => x.reduce((p, q) => p + q, 0) / x.length;
 
   /* Intensitas: satu indikator terpadu (kapasitas terpakai) + pace sesi vs pace ambang */
-  function saIntensityHTML(act, rev) {
-    const m = rev.meta || {};
-    if (m.pct == null) return "";
-    const p = Math.round(m.pct * 100), pos = clamp(p, 0, 100);
-    const bands = [[0, 68, "var(--primary)", "Zona aerobik (≤68%): tahan lama, cocok untuk easy dan long."], [68, 78, "var(--yellow)", "Zona sedang (68–78%): mulai melelahkan, tahan lebih pendek."], [78, 100, "var(--red)", "Zona keras (>78%): threshold ke atas, hanya untuk blok pendek."]];
-    const cur = bands.find((b) => pos >= b[0] && pos <= b[1]) || bands[2];
-    const seg = bands.map((b) => `<button type="button" class="sa-seg" data-g="int" data-r="${b[3]}" style="left:${b[0]}%;width:${b[1] - b[0]}%;background:${b[2]}"></button>`).join("");
-    const pace = actPace(act);
-    const tiles = `<div class="sa-metrics"><div class="sa-metric"><b>${mp(pace)}/km</b><small>Pace sesi · ${m.paceSrc === "stream" ? "waktu bergerak (stream)" : "rata-rata aktivitas"}</small></div>` +
-      `<div class="sa-metric"><b>${m.ltPace ? "~" + m.ltPace + "/km" : "—"}</b><small>Pace ambang (LT)</small></div></div>`;
-    return `<div class="sa-card"><div class="sa-head"><span class="sa-title">Kapasitas terpakai</span><b class="sa-big">${p}%</b></div>` +
-      `<div class="sa-gauge"><div class="sa-gtrack">${seg}</div><i class="sa-pin" style="left:${pos}%"></i></div>` +
-      `<div class="sa-scale"><span style="left:0">0</span><span style="left:68%">68</span><span style="left:78%">78</span><span style="left:100%;transform:translateX(-100%)">100%</span></div>` +
-      `<div class="sa-read" id="saR-int">${cur[3]} Sentuh pita warna untuk arti tiap zona.</div>${tiles}</div>`;
-  }
 
   /* Eksekusi: pace & HR terhadap jarak (stream), disentuh bersamaan */
   function saExecHTML(act, sx) {
@@ -5762,72 +5202,12 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   }
 
   /* Beban harian 7 hari: hanya bila ada data TL nyata dari aktivitas */
-  function saLoadHTML(act) {
-    const DAY = 864e5, base = d0(act[0]), days = [];
-    for (let i = 6; i >= 0; i--) days.push(base - i * DAY);
-    const rows = days.map((d) => {
-      const xs = (state.acts || []).filter((x) => d0(x[0]) === d);
-      return { d, tl: Math.round(xs.reduce((u, x) => u + (x[10] > 0 ? +x[10] : 0), 0)), km: xs.filter((x) => x[1] === "run").reduce((u, x) => u + (+x[3] || 0), 0) };
-    });
-    const nz = rows.filter((r) => r.tl > 0).length;
-    if (nz < 2) return "";
-    const mx = Math.max(...rows.map((r) => r.tl)), tot = rows.reduce((u, r) => u + r.tl, 0), km = rows.reduce((u, r) => u + r.km, 0), cur = rows[6];
-    const bars = rows.map((r, i) => {
-      const lb = new Date(r.d).toLocaleDateString("id-ID", { weekday: "short" }), full = new Date(r.d).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short" });
-      return `<button type="button" class="sa-bar${i === 6 ? " cur" : ""}" data-g="ld" data-r="${full}: ${r.tl > 0 ? "TL " + r.tl + " · " + saKm(r.km) + " km" : "tidak ada latihan tercatat"}${i === 6 ? " (hari sesi ini)" : ""}."><i style="height:${Math.max(2, (r.tl / mx) * 72)}px"></i>${lb}</button>`;
-    }).join("");
-    return `<div class="sa-card"><div class="sa-head"><span class="sa-title">Beban 7 hari terakhir</span><span class="sa-pill">TL per hari</span></div>` +
-      `<div class="sa-find">Total <b>${tot} TL</b> · ${saKm(km)} km dalam 7 hari, ${nz} hari latihan. Hari sesi ini: <b>${cur.tl} TL</b>${cur.tl && tot ? ` (${Math.round((cur.tl / tot) * 100)}% dari total)` : ""}.</div>` +
-      `<div class="sa-bars">${bars}</div><div class="sa-read" id="saR-ld">Sentuh batang untuk melihat beban tiap hari. Batang terang = hari sesi ini.</div></div>`;
-  }
 
   /* Ringkasan beban sebelum sesi: acute 7d dibanding rerata mingguan 28d sebelumnya.
      Ini deskripsi perubahan beban, bukan prediksi cedera atau ambang medis. */
-  function saLoadTrendHTML(act) {
-    const DAY=864e5, end=act[0], start=end-28*DAY, acuteStart=end-7*DAY;
-    const prior=(state.acts||[]).filter(x=>x[0]<end&&x[0]>=start);
-    const weekBins=[0,0,0,0];
-    prior.forEach(x=>{const age=Math.floor((end-x[0])/DAY);if(age>=0&&age<28)weekBins[3-Math.floor(age/7)]+=loadOf(x);});
-    const acute=weekBins[3], chronicTotal=weekBins.reduce((a,b)=>a+b,0), chronic=chronicTotal/4;
-    const activeWeeks=weekBins.filter(x=>x>0).length;
-    const total=prior.reduce((n,x)=>n+loadOf(x),0);
-    const fmt=n=>Math.round(n).toString();
-    let detail="";
-    if(activeWeeks<3||chronic<=0){
-      detail="Belum cukup sebaran data 28 hari sebelum sesi untuk membandingkan beban akut dan kebiasaan mingguan. Angka tidak dipaksakan.";
-    } else {
-      const ratio=acute/chronic;
-      const label=ratio<0.8?"lebih rendah":ratio<=1.3?"dekat dengan kebiasaan":"lebih tinggi";
-      detail="Beban 7 hari sebelum sesi "+label+" dibanding rerata mingguan 28 hari sebelumnya. Ini alat pemantauan perubahan beban, bukan prediksi cedera; baca bersama RPE, kondisi kaki, tidur, dan respons HR.";
-    }
-    return `<div class="sa-card"><div class="sa-head"><span class="sa-title">Beban akut & kebiasaan 4 minggu</span><span class="sa-pill">sebelum sesi</span></div>
-      <div class="sa-metrics"><div class="sa-metric"><b>${fmt(acute)} TL</b><small>7 hari sebelum sesi</small></div><div class="sa-metric"><b>${fmt(chronic)} TL/minggu</b><small>Rerata 28 hari sebelumnya</small></div></div>
-      <div class="sa-find">${detail}</div>
-      </div>`;
-  }
 
   /* Tren performa: median tiga sesi terbaru vs tiga sebelumnya, hanya sesi sejenis
      dan jarak yang relatif sebanding. Ini sinyal tren, bukan uji kebugaran terkontrol. */
-  function saProgressTrendHTML(act) {
-    if(!act||act[1]!=="run"||!(act[3]>0))return "";
-    const type=detectType(act).type, DAY=864e5;
-    const same=(state.acts||[]).filter(x=>x[1]==="run"&&x[0]<=act[0]&&x[0]>=act[0]-90*DAY&&x[3]>=act[3]*0.65&&x[3]<=act[3]*1.35&&x[2]>=8&&detectType(x).type===type)
-      .sort((a,b)=>b[0]-a[0]).slice(0,6);
-    if(same.length<6)return `<div class="sa-card"><div class="sa-head"><span class="sa-title">Tren progres sesi sejenis</span><span class="sa-pill">90 hari</span></div><div class="sa-note">Belum ada enam sesi ${VX_LB[type]||type} dengan jarak sebanding dalam 90 hari. Tren belum disimpulkan agar tidak bertumpu pada sampel sedikit.</div></div>`;
-    const recent=same.slice(0,3), earlier=same.slice(3,6);
-    const med=xs=>{const a=xs.slice().sort((u,v)=>u-v);return a[Math.floor(a.length/2)];};
-    const rp=med(recent.map(actPace)), ep=med(earlier.map(actPace));
-    const rh=med(recent.map(x=>+x[4]||0).filter(x=>x>0)), eh=med(earlier.map(x=>+x[4]||0).filter(x=>x>0));
-    const dp=Math.round((rp-ep)*60), dh=rh&&eh?Math.round(rh-eh):null;
-    const paceText=dp===0?"pace median relatif tetap":dp<0?"pace median lebih cepat "+Math.abs(dp)+" dtk/km":"pace median lebih lambat "+dp+" dtk/km";
-    const hrText=dh==null?"HR belum cukup untuk dibandingkan":dh===0?"HR median relatif tetap":dh>0?"HR median naik "+dh+" bpm":"HR median turun "+Math.abs(dh)+" bpm";
-    let note=paceText+"; "+hrText+".";
-    if(type==="easy"&&dh!=null) note+=" Jika rute, elevasi, cuaca, dan effort mirip, kombinasi ini dapat menjadi sinyal perubahan efisiensi; bukan bukti tunggal kebugaran.";
-    else note+=" Perubahan ini perlu dibaca bersama tujuan sesi, cuaca, elevasi, dan kualitas data.";
-    return `<div class="sa-card"><div class="sa-head"><span class="sa-title">Tren progres sesi sejenis</span><span class="sa-pill">6 sesi · 90 hari</span></div>
-      <div class="sa-metrics"><div class="sa-metric"><b>${mp(ep)}/km → ${mp(rp)}/km</b><small>Median pace · 3 sesi lama ke 3 terbaru</small></div><div class="sa-metric"><b>${eh?Math.round(eh)+" → "+(rh?Math.round(rh):"—"):"—"} bpm</b><small>Median HR</small></div></div>
-      <div class="sa-note">${note}</div></div>`;
-  }
 
   /* Kesimpulan: verdict eksekusi dulu, lalu sinyal dan aksi. */
   function saCoachSummaryHTML(rev) {
@@ -5872,12 +5252,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       const e1 = saExecHTML(act, sx) + saZonesHTML(act, sx) + saNotes(rev, "Eksekusi");
       if (e1) detail += saSec("Eksekusi", "", e1);
     }
-    const c1 = saLoadHTML(act) + saLoadTrendHTML(act) + climAct(act) + saNotes(rev, "Beban & konteks");
-    if (c1) detail += saSec("Beban & konteks", "", c1);
-    const ad = sessionAdaptationHTML(act) + saProgressTrendHTML(act);
-    if (ad) detail += saSec("Hubungan dengan progres", "", ad);
-    const i1 = saIntensityHTML(act, rev) + saNotes(rev, "Intensitas");
-    if (i1) detail += saSec("Pembanding kapasitas", "", i1);
     return `<div class="sa-flow">${top}${saMore(detail)}</div>`;
   }
 
@@ -5921,33 +5295,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     });
   }
 
-  function sessionAdaptationHTML(act) {
-    if (!act || act[1] !== "run" || !(act[3]>0) || !(act[2]>0)) return "";
-    const hasMv=x=>{const s=x[9]&&state.sx?state.sx[String(x[9])]:null;return !!(s&&s.mv&&s.mv.pace>0);};
-    const useSt=hasMv(act);
-    const type=detectType(act).type, pace=actPace(act), hr=act[4]>0?act[4]:0;
-    const prev=(state.acts||[]).filter(a=>a!==act&&a[1]==="run"&&a[0]<act[0]&&a[0]>=act[0]-28*864e5&&a[3]>=3&&a[2]>0&&(!useSt||hasMv(a))&&detectType(a).type===type);
-    const rows=prev.map(a=>({p:actPace(a),h:a[4]>0?a[4]:0})).filter(x=>x.p>3&&x.p<12);
-    const median=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:null;};
-    let html='<div class="sa-card"><div class="sa-head"><span class="sa-title">Efisiensi & adaptasi</span><span class="sa-pill">28 hari · '+(useSt?'pace stream':'pace rata-rata')+'</span></div>';
-    if(rows.length>=3){
-      const bp=median(rows.map(x=>x.p)), bh=median(rows.filter(x=>x.h>0).map(x=>x.h));
-      html+='<div class="sa-metrics"><div class="sa-metric"><b>'+mp(bp)+'/km</b><small>Median pace sesi sejenis</small></div><div class="sa-metric"><b>'+(bh?Math.round(bh)+' bpm':'—')+'</b><small>Median HR sesi sejenis</small></div></div>';
-      if(type==="easy"&&hr>0&&bh){
-        const dp=Math.round((pace-bp)*60), dh=Math.round(hr-bh);
-        html+='<div class="sa-note">'+(Math.abs(dp)<=25&&Math.abs(dh)<=4?'Pace dan HR masih dekat dengan baseline easy.':dp< -20&&dh<=4?'Pace lebih cepat dengan HR yang relatif sama: sinyal efisiensi membaik.':dp>25&&dh>=4?'Pace lebih lambat sekaligus HR lebih tinggi. Periksa cuaca, elevasi, tidur, hidrasi, dan kelelahan sebelum menyimpulkan kebugaran turun.':'Hasil belum menunjukkan perubahan efisiensi yang jelas; bandingkan beberapa sesi easy berikutnya.')+'</div>';
-      } else html+='<div class="sa-note">Ada '+rows.length+' sesi sejenis untuk pembanding. Interpretasi perubahan pace/HR paling bermakna pada sesi easy dengan kondisi dan rute yang mirip.</div>';
-    } else html+='<div class="sa-note">Belum ada minimal tiga sesi sejenis dalam 28 hari'+(useSt?' yang punya data stream (sedang diambil bila tersedia)':'')+' untuk membuat baseline personal. Analisis efisiensi ditahan agar tidak membuat kesimpulan dari sampel terlalu sedikit.</div>';
-    const W=state.wellness||[], after=W.filter(w=>{const d=Date.parse((w.id||"")+"T12:00:00");return d>=act[0]+864e5&&d<=act[0]+3*864e5&&(w.restingHR>0||w.hrv>0);});
-    const before=W.filter(w=>{const d=Date.parse((w.id||"")+"T12:00:00");return d<act[0]&&d>=act[0]-8*864e5;});
-    if(after.length&&before.length>=3){
-      const last=after[0], r0=median(before.filter(w=>w.restingHR>0).map(w=>w.restingHR)), h0=median(before.filter(w=>w.hrv>0&&!w.hrvSpot).map(w=>w.hrv));
-      if(last.restingHR>0&&r0!=null) html+='<div class="sa-note">Respons setelah sesi: RHR '+Math.round(last.restingHR)+' bpm ('+(last.restingHR-r0>=0?'+':'')+Math.round(last.restingHR-r0)+' dari median sebelum sesi).</div>';
-      if(last.hrv>0&&!last.hrvSpot&&h0!=null) html+='<div class="sa-note">HRV setelah sesi: '+Math.round(last.hrv)+' ms ('+(last.hrv-h0>=0?'+':'')+Math.round(last.hrv-h0)+' dari median sebelum sesi).</div>';
-      html+='';
-    } else html+='';
-    return html+'</div>';
-  }
 
   function openAct(ms) {
     const act = (state.acts || []).find((x) => x[0] === ms);
@@ -5976,7 +5323,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
       ).join("") +
       `</div>`;
 
-    body += sessionBodyHTML(act, rev) + adhHTML(act) + cadHTML(act) + ttHTML(act) + feelSessionHTML(act) + fuHTML(act);
+    body += sessionBodyHTML(act, rev) + cadHTML(act) + feelSessionHTML(act);
     $("#mBody").innerHTML = body;
     saBind();
     if (act[1] === "run") {
@@ -6119,174 +5466,14 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
           weightHistory: state.weightHistory,
           hwLast: state.hwLast,
           sx: state.sx,
-          hx: state.hx,
           workouts: state.workouts,
           raceStrategy: state.raceStrategy || null
         })
       );
     } catch (_) {}
-    queueRunSenseMcpSync();
   }
 
   /* MCP bridge: read data and submit user-approved proposals */
-  const RUNSENSE_MCP_BASE = "https://runnow2.kamui-aja-sa.workers.dev";
-  let rsMcpTimer = 0;
-  const rsMcpCode = () => localStorage.getItem("runsense_mcp_sync") || "";
-  const rsMcpToken = () => localStorage.getItem("runsense_mcp_token") || "";
-  const rsMcpUrl = () => rsMcpToken() ? RUNSENSE_MCP_BASE + "/api/mcp/" + rsMcpToken() : "";
-  function renderRunSenseMcpUI() {
-    const status = $("#rsMcpStatus"), url = $("#rsMcpUrl");
-    if (status) status.textContent = rsMcpCode() && rsMcpToken() ? (+localStorage.getItem("runsense_mcp_st") > 0 ? "Aktif · usulan perubahan" : "Menunggu sinkron") : "Belum aktif";
-    if (url) url.value = rsMcpUrl();
-  }
-  function runSenseMcpSnapshot() {
-    const data = { ...state };
-    delete data.apiKey;
-    const storage = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (!key || !/^(runsense_|rs_)/.test(key) || /(key|token|secret|auth|password|mcp_sync|mcp_token)/i.test(key)) continue;
-      const raw = localStorage.getItem(key);
-      try { storage[key] = JSON.parse(raw); } catch (_) { storage[key] = raw; }
-    }
-    return Object.assign(data, { __app: "RunSense", __schema: "runsense-state-v1", __syncedAt: Date.now(), __storage: storage });
-  }
-  function queueRunSenseMcpSync() {
-    if (!rsMcpCode() || !rsMcpToken()) return;
-    clearTimeout(rsMcpTimer);
-    rsMcpTimer = setTimeout(() => syncRunSenseMcp(), 2200);
-  }
-  async function syncRunSenseMcp() {
-    const code = rsMcpCode(), token = rsMcpToken(), msg = $("#rsMcpMsg");
-    if (!code || !token) { if (msg) msg.textContent = "Aktifkan konektor terlebih dahulu."; renderRunSenseMcpUI(); return false; }
-    if (state.apiKey === "demo") { if (msg) msg.textContent = "Data demo tidak pernah dikirim."; return false; }
-    if (msg) msg.textContent = "Mengirim seluruh data RunSense…";
-    try {
-      const payload = JSON.stringify(runSenseMcpSnapshot());
-      if (payload.length > 24e6) throw new Error("Data melebihi batas 24 MB. Kurangi riwayat stream lama sebelum sinkron.");
-      const base = localStorage.getItem("runsense_mcp_st") || "0";
-      const response = await fetch(RUNSENSE_MCP_BASE + "/api/data", {
-        method: "PUT",
-        headers: { "content-type": "application/json", "x-sync-code": code, "x-base": base, "x-mcp": token, ...(localStorage.getItem("runsense_mcp_revoke") ? { "x-mcp-revoke": localStorage.getItem("runsense_mcp_revoke") } : {}) },
-        body: payload
-      });
-      if (response.status === 409) throw new Error("Data online lebih baru daripada perangkat ini. Buka RunSense di perangkat yang terakhir menyinkronkan data.");
-      if (!response.ok) throw new Error("Server MCP menolak sinkron (" + response.status + "). Periksa koneksi dan deployment Worker.");
-      const result = await response.json();
-      localStorage.setItem("runsense_mcp_st", String(result.t || Date.now()));
-      localStorage.removeItem("runsense_mcp_revoke");
-      if (msg) msg.textContent = "✓ Seluruh data tersinkron · " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-      renderRunSenseMcpUI();
-      return true;
-    } catch (err) { if (msg) msg.textContent = "Sinkron gagal: " + (err && err.message ? err.message : "periksa koneksi internet"); return false; }
-  }
-  function renderTrainingProposal(p) {
-    const esc = value => String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
-    const patch=p.patch||{},out=[];
-    if(patch.weekly_plan){const names=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],types={auto:"Auto",easy:"Easy",quality:"Quality",long:"Long run",rest:"Istirahat"};out.push("<b>Perubahan kalender mingguan</b>");for(const [d,x] of Object.entries(patch.weekly_plan))out.push('<div class="srow"><span class="srow-t">'+names[+d]+'</span><span class="srow-v">'+types[x.t]+' · '+x.km+' km</span></div>');}
-    if(patch.daily_workouts){out.push("<b style='display:block;margin-top:12px'>Menu latihan harian</b>");for(const x of patch.daily_workouts)out.push('<div class="srow" style="display:block"><b>'+esc(x.date)+' · '+esc(x.title)+'</b><div class="muted">'+esc(x.type)+' · '+(x.km||0)+' km</div><div>'+esc(x.description)+'</div>'+(x.steps||[]).map(z=>'<div>• '+esc(z)+'</div>').join("")+'</div>');}
-    if(patch.race_strategy){const x=patch.race_strategy;out.push('<b style="display:block;margin-top:12px">Strategi lomba · '+esc(x.date)+' · '+x.distance+' km</b>');out.push(x.segments.map(z=>'<div class="srow"><span class="srow-t">'+esc(z.name)+'</span><span class="srow-v">'+z.distance+' km · '+esc(z.pace)+'/km</span></div><div class="muted">'+esc(z.cue)+'</div>').join(""));}
-    return out.join("");
-  }
-  const RS_MCP_EDITABLE = ["rest","restManual","lthrC","ltpC","max","age","birthDate","weight"];
-  async function loadRunSenseProposals() {
-    const box = $("#rsMcpProposals"); if (!box) return;
-    if (!rsMcpCode()) { box.textContent = "Aktifkan konektor terlebih dahulu."; return; }
-    box.textContent = "Memeriksa usulan…";
-    try {
-      const r = await fetch(RUNSENSE_MCP_BASE + "/api/prop", { headers: { "x-sync-code": rsMcpCode() }, cache: "no-store" });
-      if (!r.ok) throw new Error("Server menolak permintaan (" + r.status + ").");
-      const items = await r.json();
-      if (!items.length) { box.innerHTML = '<p class="muted">Tidak ada usulan yang menunggu persetujuan.</p>'; return; }
-      const esc = value => String(value).replace(/[&<>"']/g, ch => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[ch]));
-      box.innerHTML = items.map(p => {
-        const rows = p.kind === "runsense_training" ? renderTrainingProposal(p) : Object.entries(p.patch || {}).map(([k,v]) => {
-          const before = p.before && p.before[k] != null ? p.before[k] : "—";
-          return '<div class="srow"><span class="srow-t">' + esc(k) + '</span><span class="srow-v">' + esc(before) + ' → <b>' + esc(v) + '</b></span></div>';
-        }).join("");
-        return '<div class="sgroup" style="margin:10px 0;padding:12px"><b>' + esc(p.reason || "Usulan AI") + '</b>' + rows +
-          '<div class="sactions"><button type="button" class="btn btn-primary sm" onclick="decideRunSenseProposal(\'' + esc(p.id) + '\',true)">Setujui &amp; terapkan</button><button type="button" class="btn btn-outline sm" onclick="decideRunSenseProposal(\'' + esc(p.id) + '\',false)">Tolak</button></div></div>';
-      }).join("");
-    } catch (e) { box.textContent = "Gagal memuat usulan: " + (e.message || e); }
-  }
-  async function decideRunSenseProposal(id, approve) {
-    const box = $("#rsMcpProposals");
-    try {
-      if (approve) {
-        const pendingResponse = await fetch(RUNSENSE_MCP_BASE + "/api/prop", { headers: { "x-sync-code": rsMcpCode() }, cache: "no-store" });
-        if (!pendingResponse.ok) throw new Error("Tidak bisa memeriksa usulan sebelum persetujuan.");
-        const pending = await pendingResponse.json(), candidate = pending.find(x => x.id === id);
-        if (!candidate) throw new Error("Usulan sudah tidak tersedia.");
-        if (candidate.kind === "runsense_training" && candidate.patch && candidate.patch.race_strategy) {
-          const x = candidate.patch.race_strategy;
-          if (x.date !== state.race || Math.abs(x.distance - (+state.raceDist || 0)) > 0.01 || x.targetSeconds !== parseRaceTime(state.raceGoal)) throw new Error("Strategi lomba tidak sesuai tanggal, jarak, atau target lomba di Pengaturan. Perbarui usulannya dulu.");
-        }
-      }
-      const r = await fetch(RUNSENSE_MCP_BASE + "/api/prop", { method: "POST", headers: { "content-type": "application/json", "x-sync-code": rsMcpCode() }, body: JSON.stringify({ id, st: approve ? "approved" : "rejected" }) });
-      if (!r.ok) throw new Error("Server menolak keputusan (" + r.status + ").");
-      const decision = await r.json();
-      if (approve) {
-        const p = decision.proposal;
-        if (!p || !p.patch) throw new Error("Usulan tidak ditemukan atau formatnya tidak didukung.");
-        if (p.kind === "runsense_training") {
-          const patch=p.patch;
-          if(patch.weekly_plan){state.plan=Object.assign({},state.plan||{},patch.weekly_plan);localStorage.setItem("runsense_plan",JSON.stringify(state.plan));}
-          if(patch.daily_workouts){state.workouts=state.workouts||{};for(const x of patch.daily_workouts)state.workouts[x.date]={day:x.date,title:x.title,type:x.type,km:x.km,description:x.description,steps:x.steps||[],text:[x.title,x.description,...(x.steps||[])].join("\n"),savedAt:Date.now(),source:"AI-approved"};}
-          if(patch.race_strategy){const x=patch.race_strategy;state.raceStrategy={version:1,date:x.date,distance:x.distance,targetSeconds:x.targetSeconds,targetPace:x.targetPace,goalLabel:state.raceGoal,segments:x.segments,createdAt:Date.now(),eventId:null,sentAt:null,source:"AI-approved"};localStorage.setItem("runsense_race_strategy",JSON.stringify(state.raceStrategy));}
-        } else if (p.kind === "runsense_profile") {
-          for (const [k,v] of Object.entries(p.patch)) { if (!RS_MCP_EDITABLE.includes(k)) throw new Error("Field tidak diizinkan: " + k); state[k] = v; }
-        } else throw new Error("Jenis usulan tidak didukung.");
-        persist();
-        if(p.kind==="runsense_training"){renderPlanUI();renderRaceMenu();}
-        await syncRunSenseMcp();
-        if (box) box.textContent = "Usulan diterapkan. Memuat ulang RunSense…";
-        location.reload();
-        return;
-      }
-      await loadRunSenseProposals();
-    } catch (e) { if (box) box.textContent = "Keputusan gagal: " + (e.message || e); }
-  }
-  Object.assign(window, { loadRunSenseProposals, decideRunSenseProposal });
-  async function activateRunSenseMcp() {
-    if (!rsMcpCode() || !rsMcpToken()) {
-      const bytes = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map((x) => x.toString(16).padStart(2, "0")).join(""); };
-      localStorage.setItem("runsense_mcp_sync", bytes(24));
-      localStorage.setItem("runsense_mcp_token", bytes(32));
-      localStorage.setItem("runsense_mcp_st", "0");
-    }
-    renderRunSenseMcpUI();
-    await syncRunSenseMcp();
-  }
-  async function regenerateRunSenseMcpUrl() {
-    if (!confirm("Buat URL MCP baru? URL lama akan dicabut setelah sinkronisasi berhasil. Konektor AI harus diperbarui.")) return;
-    const oldToken = rsMcpToken();
-    const bytes = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a).map((x) => x.toString(16).padStart(2, "0")).join(""); };
-    localStorage.setItem("runsense_mcp_revoke", oldToken);
-    localStorage.setItem("runsense_mcp_token", bytes(32));
-    localStorage.setItem("runsense_mcp_st", "0");
-    renderRunSenseMcpUI();
-    const ok = await syncRunSenseMcp();
-    if (!ok) {
-      localStorage.setItem("runsense_mcp_token", oldToken);
-      localStorage.removeItem("runsense_mcp_revoke");
-      renderRunSenseMcpUI();
-      if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Gagal membuat URL baru. URL lama dipertahankan.";
-      return;
-    }
-    if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent += " · URL baru dibuat; URL lama dicabut. Salin URL dan perbarui konektor AI.";
-  }
-  async function copyRunSenseMcpUrl() {
-    const url = rsMcpUrl();
-    if (!url) { if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Aktifkan konektor terlebih dahulu."; return; }
-    try { await navigator.clipboard.writeText(url); if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "URL MCP berhasil disalin."; }
-    catch (_) { const input = $("#rsMcpUrl"); if (input) { input.focus(); input.select(); } if ($("#rsMcpMsg")) $("#rsMcpMsg").textContent = "Pilih lalu salin URL di atas."; }
-  }
-  Object.assign(window, { activateRunSenseMcp, regenerateRunSenseMcpUrl, syncRunSenseMcp, copyRunSenseMcpUrl });
-  document.addEventListener("change", () => queueRunSenseMcpSync());
-  document.addEventListener("click", (event) => {
-    const button = event.target && event.target.closest && event.target.closest("button");
-    if (button && !button.classList.contains("nav-item") && !button.closest("#rsMcpUrl")) queueRunSenseMcpSync();
-  });
 
   function restore() {
     loadPlan();
@@ -6315,13 +5502,11 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
         state.weightHistory = Array.isArray(d.weightHistory) ? d.weightHistory : [];
         if (!state.weightHistory.length && state.weight >= 25) state.weightHistory = [{ date: ymd(), weight: state.weight }];
         state.sx = d.sx && typeof d.sx === "object" ? d.sx : {};
-        state.hx = d.hx && typeof d.hx === "object" ? d.hx : {};
         state.workouts = d.workouts && typeof d.workouts === "object" ? d.workouts : {};
         state.raceStrategy = d.raceStrategy && typeof d.raceStrategy === "object" ? d.raceStrategy : (()=>{try{return JSON.parse(localStorage.getItem("runsense_race_strategy")||"null")}catch(_){return null}})();
         state.hwLast = d.hwLast || 0;
       }
     } catch (_) {}
-    queueRunSenseMcpSync();
   }
 
   /* ---------- theme ---------- */
@@ -6366,233 +5551,11 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     document.querySelectorAll("#setThemeChips .chip").forEach((c) => {
       c.classList.toggle("active", c.dataset.theme === th);
     });
-    renderRunSenseMcpUI();
   }
 
-  /* ---------- Jembatan APK: data jam + koneksi ----------
-     Kontrak dengan native (RunNowBridge). Yang sudah ada di APK sekarang: nativeImport, syncNow, syncFullHistory, forgetDevice,
-     openScreen, getBackgroundStatus, getWatchImportSummary, getStressStatus, setAutomaticStress, getHealthSensors, setHealthSensor,
-     setBackgroundEnabled, getCourses, setCoursesEnabled, pushRunningCourse, refreshBattery.
-     Opsional (dipakai otomatis kalau APK sudah punya, kalau belum diabaikan): getWatchData, getWatchState, scanWatches,
-     connectWatch, disconnectWatch. Lihat NATIVE-KONTRAK.md. */
   const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const native = () => !!(window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === "function");
   const hhmm = (ms) => new Date(ms).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 
-  let rnSeq = 0;
-  const rnWait = {};
-  window.__rn = function (id, ok, val) {
-    const w = rnWait[id];
-    if (!w) return;
-    delete rnWait[id];
-    clearTimeout(w.t);
-    if (ok) w.res(val); else w.rej(new Error(typeof val === "string" ? val : "Gagal"));
-  };
-  function rnCall(method, args, ms) {
-    return new Promise((res, rej) => {
-      if (!native()) { rej(new Error("Hanya jalan di aplikasi RunSense.")); return; }
-      const id = ++rnSeq;
-      const t = setTimeout(() => { delete rnWait[id]; rej(new Error("Aplikasi tidak menjawab (timeout).")); }, ms || 30000);
-      rnWait[id] = { res, rej, t };
-      try {
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: "rpc", id, method, args: args || [] }));
-      } catch (e) { clearTimeout(t); delete rnWait[id]; rej(e); }
-    });
-  }
-  const rn = (method, ...args) => rnCall(method, args, 30000);
-  const noMethod = (e) => /Metode tidak diizinkan/.test(String((e && e.message) || e));
-  const caps = {};
-  /* undefined = APK ini belum punya metode itu (null adalah jawaban sah) */
-  async function tryRn(method, args, ms) {
-    if (caps[method] === false) return undefined;
-    try {
-      const v = await rnCall(method, args || [], ms || 30000);
-      caps[method] = true;
-      return v;
-    } catch (e) {
-      if (noMethod(e)) { caps[method] = false; return undefined; }
-      throw e;
-    }
-  }
-
-  /* ---------- Data jam masuk ---------- */
-  const isHw = (r) => !!(r && r[9] && /^hw/.test(String(r[9])));
-  function matchIcu(r) {
-    return (state.acts || []).find((x) => x[9] && !isHw(x) && x[1] === r[1] && Math.abs(x[0] - r[0]) <= 12 * 60e3) || null;
-  }
-  /* Lari yang sama dari jam dan Intervals: Intervals menang (punya load), ringkasan stream dan konfirmasi jenis ikut pindah. */
-  function dedupeActs() {
-    let n = 0;
-    state.acts = (state.acts || []).filter((r) => {
-      if (!isHw(r)) return true;
-      const m = matchIcu(r);
-      if (!m) return true;
-      if (state.sx[r[9]] && !state.sx[m[9]]) state.sx[m[9]] = state.sx[r[9]];
-      if (state.vx[r[0]] && !state.vx[m[0]]) state.vx[m[0]] = state.vx[r[0]];
-      delete state.sx[r[9]];
-      delete state.vx[r[0]];
-      n++;
-      return false;
-    });
-    return n;
-  }
-  /* pts native: [detik, hr, m/s, tinggi, kadens, lat, lon], sudah dijarangkan <= 300 titik. */
-  function hwSummary(pts) {
-    if (!Array.isArray(pts) || pts.length < 40) return null;
-    const time = [], dist = [], hr = [];
-    let d = 0;
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i];
-      if (!Array.isArray(p)) continue;
-      const t = +p[0];
-      if (!isFinite(t)) continue;
-      if (time.length) {
-        const dt = t - time[time.length - 1];
-        if (dt <= 0) continue;
-        d += Math.max(0, +p[2] || 0) * dt;
-      }
-      time.push(t); dist.push(d); hr.push(+p[1] || 0);
-    }
-    return summarizeStream({ time, distance: dist, heartrate: hr }, null, 40);
-  }
-  function syncLine() {
-    const p = [];
-    if (state.icuLast) p.push("Intervals " + hhmm(state.icuLast));
-    if (state.hwLast) p.push("Jam " + hhmm(state.hwLast));
-    return p.length ? "Sinkron · " + p.join(" · ") : "Belum sinkron";
-  }
-
-  /* Isi: { wellness:[{id,restingHR,hrv,hrvSrc?,sleepSecs,sleepScore,steps,spO2,stress?,stressMax?,stressNight?}],
-            workouts:[{start,kind,durSec,distM,avgHr,maxHr,elevUp,name,iid,pts}] }. Bidang kosong tidak menimpa. */
-  function ingestWatch(d) {
-    if (!d || typeof d !== "object" || state.apiKey === "demo") return null;
-    const pos = (v) => (typeof v === "number" && isFinite(v) && v > 0 ? v : 0);
-    let nw = 0, nk = 0;
-
-    const map = new Map((state.wellness || []).map((w) => [w.id, w]));
-    (Array.isArray(d.wellness) ? d.wellness : []).forEach((w) => {
-      if (!w) return;
-      const id = String(w.id || "").slice(0, 10);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(id)) return;
-      const o = Object.assign({}, map.get(id) || {}, { id });
-      if (pos(w.restingHR) > 30) { o.restingHR = w.restingHR; o.rhrSrc = "jam"; }
-      if (pos(w.hrv)) { o.hrv = w.hrv; o.hrvSrc = "jam"; if (w.hrvSrc === "spot") o.hrvSpot = true; else delete o.hrvSpot; }
-      if (pos(w.sleepSecs)) o.sleepSecs = w.sleepSecs;
-      if (pos(w.sleepScore)) o.sleepScore = w.sleepScore;
-      if (pos(w.steps)) o.steps = w.steps;
-      if (pos(w.spO2)) o.spO2 = w.spO2;
-      if (pos(w.stress)) o.stress = w.stress;
-      if (pos(w.stressMax)) o.stressMax = w.stressMax;
-      if (pos(w.stressNight)) o.stressNight = w.stressNight;
-      map.set(id, o);
-      nw++;
-    });
-    state.wellness = [...map.values()].sort((a, b) => a.id.localeCompare(b.id)).slice(-400);
-    if (!(+state.rest > 0)) {
-      const r = [...state.wellness].reverse().find((w) => w.restingHR > 30);
-      if (r) state.rest = r.restingHR;
-    }
-
-    const idx = new Map();
-    (state.acts || []).forEach((r, i) => { if (r[9]) idx.set(String(r[9]), i); });
-    (Array.isArray(d.workouts) ? d.workouts : []).forEach((w) => {
-      if (!w || !(w.durSec > 0) || !w.iid || !(w.start > 0)) return;
-      const k = w.kind === "run" ? "run" : w.kind === "walk" ? "walk" : "other";
-      const km = (+w.distM || 0) / 1000;
-      if (k === "run" && km <= 0) return;
-      const id = String(w.iid);
-      const r = [+w.start, k, w.durSec / 60, km, +w.avgHr || 0, +w.elevUp || 0, id, String(w.name || "").slice(0, 50), +w.maxHr || 0, id, 0, (() => { const c = (w.pts || []).map((p) => +(p && p[4])).filter((v) => v > 0); return c.length >= 20 ? Math.round(c.reduce((u, v) => u + v, 0) / c.length) : 0; })()];
-      const m = matchIcu(r);
-      const key = m ? String(m[9]) : id;
-      if (k === "run") clGpsPts(m ? m[0] : r[0], w.pts, w.durSec);
-      if (k === "run" && r[2] >= 20 && r[3] >= 3 && !state.sx[key] && Array.isArray(w.pts) && w.pts.length >= 40) {
-        state.sx[key] = hwSummary(w.pts) || { none: 1 };
-      }
-      if (m) return;
-      const i = idx.get(id);
-      if (i != null) {
-        if (JSON.stringify(state.acts[i]) !== JSON.stringify(r)) { state.acts[i] = r; nk++; }
-      } else {
-        state.acts.push(r);
-        idx.set(id, state.acts.length - 1);
-        nk++;
-      }
-    });
-    state.acts.sort((a, b) => a[0] - b[0]);
-    if (state.acts.length > 1500) state.acts = state.acts.slice(-1500);
-    const ks = Object.keys(state.sx);
-    if (ks.length > 400) ks.slice(0, ks.length - 400).forEach((x) => delete state.sx[x]);
-      ks.slice(-400, -60).forEach((x) => { const e = state.sx[x]; if (e && (e.chart || e.splits)) { delete e.chart; delete e.splits; e.lite = 1; } }); sxPrune();
-
-    state.hwLast = Date.now();
-    persist();
-    afterIngest();
-    return { wellness: nw, workouts: nk };
-  }
-  function afterIngest() {
-    const setup = $("#screen-setup");
-    if (setup && setup.classList.contains("active")) {
-      if (state.src === "watch") enterFromWatch();
-      return;
-    }
-    if (state.athlete || state.acts.length || state.wellness.length) processData();
-    setSync(syncLine(), "");
-    if (jam.open) renderJam();
-  }
-  function enterFromWatch() {
-    $("#bottomNav").style.display = "flex";
-    processData();
-    setSync(syncLine(), "");
-    showScreen("home");
-  }
-  /* native memanggil ini setelah halaman dimuat dan setelah tiap sinkron */
-  window.nativeImport = function (d) {
-    try { ingestWatch(d); } catch (e) { console.error(e); }
-  };
-  /* HR maks, RHR, dan umur dari profil di APK (hanya yang sudah dikonfigurasi; angka bawaan APK tidak dipakai). */
-  async function pullProfile() {
-    if (state.apiKey === "demo" || (+state.max > 0 && +state.rest > 0 && +state.age > 0)) return;
-    try {
-      const z = await tryRn("getHeartRateZonesStatus");
-      if (z && z.configured) {
-        if (!(+state.max > 0) && z.maxHr >= 100) state.max = z.maxHr;
-        if (!(+state.rest > 0) && z.restingHr > 30) state.rest = z.restingHr;
-      }
-      const p = await tryRn("getUserProfile");
-      if (p && p.configured && p.birthYear > 1900 && !(+state.age > 0)) state.age = Math.max(12, Math.min(90, new Date().getFullYear() - p.birthYear));
-      persist();
-    } catch (_) {}
-  }
-  let pulling = false;
-  async function pullWatch() {
-    if (!native() || pulling) return;
-    pulling = true;
-    try {
-      await pullProfile();
-      const d = await tryRn("getWatchData", [], 60000);
-      if (d && typeof d === "object") ingestWatch(d);
-    } catch (_) {
-    } finally {
-      pulling = false;
-    }
-  }
-  async function enterWatchMode() {
-    if (!native()) { showError("Mode ini hanya jalan di aplikasi RunSense."); return; }
-    localStorage.setItem("runsense_src", "watch");
-    localStorage.setItem("runsense_goal", state.goal);
-    localStorage.setItem("runsense_style", state.style);
-    state.src = "watch";
-    $("#loadingText").textContent = "Ambil data jam…";
-    $("#loading").classList.add("show");
-    try { await pullWatch(); } finally { $("#loading").classList.remove("show"); }
-    if (state.acts.length || state.wellness.length) {
-      enterFromWatch();
-    } else {
-      const c = $("#connStatus");
-      c.className = "status-line bad";
-      c.textContent = "Belum ada data dari jam. Atur jam lewat tombol di bawah, sinkron dulu, lalu coba lagi.";
-    }
-  }
 
   /* ---------- Baris tubuh semalam + kaki/panas di beranda ---------- */
   function renderBodyLine() {
@@ -6622,7 +5585,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     }
   }
 
-  /* ---------- Workout langsung ke jam (program lari Huawei, eksperimental) ---------- */
+  /* ---------- Batas zona HR dari LTHR ---------- */
   function lthrZoneEdges() {
     const L = lthrNow();
     return L > 0 ? [Math.round(L * .85), Math.floor(L * .90), Math.floor(L * .95), Math.round(L), Math.ceil(L * 1.02), Math.ceil(L * 1.05)] : [];
@@ -6633,478 +5596,33 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     const n = Math.max(1, Math.min(7, +z));
     return [n === 1 ? 0 : e[n - 2], n === 7 ? null : e[n - 1] - 1];
   }
-  function toCourse(r) {
-    if (!r) return null;
-    let w; try { w = buildWorkout(r); } catch (_) { return null; }
-    if (!w || !w.structured) return null;
-    const lines = String(w.text).split(/\r?\n/).slice(1); // baris pertama = judul
-    const blocks = [];
-    let cur = { repeat: 1, steps: [] }, label = "";
-    const flush = () => { if (cur.steps.length) blocks.push(cur); cur = { repeat: 1, steps: [] }; label = ""; };
-    for (const raw of lines) {
-      const ln = String(raw).trim(); let m;
-      if (!ln) { flush(); continue; }
-      if (ln[0] === "#") continue; // catatan
-      if ((m = /^(\d+)x$/i.exec(ln))) { flush(); cur.repeat = Math.min(99, +m[1]); continue; }
-      if (/^(Warmup|Main Set|Cooldown)$/i.test(ln)) { flush(); label = ln.toLowerCase(); continue; }
-      // contoh: "- Lari 1m Z2 HR", "- Mudah 5m Z1-Z2 HR", "- 20m Z2 HR", "- Jalan 1m"
-      if ((m = /^-\s*([A-Za-zÀ-ÿ ]*?)\s*(\d+)(m|s)\b(?:\s+Z([1-7])(?:-Z([1-7]))?\s+HR)?\s*$/i.exec(ln))) {
-        const word = (m[1] || "").toLowerCase(), walky = /jalan|pemulihan/.test(word);
-        const zLo = m[4] ? +m[4] : walky ? 1 : 2, zHi = m[5] ? +m[5] : zLo;
-        const max = maxHr(), loHr = lthrZoneHrBounds(zLo), hiHr = lthrZoneHrBounds(zHi);
-        if (!max || !loHr || !hiHr) return null;
-        const lowBpm = loHr[0] || 0, highBpm = hiHr[1] == null ? max : hiHr[1];
-        cur.steps.push({
-          kind: label === "warmup" ? "warmup" : label === "cooldown" ? "cooldown" : "run",
-          target: "time", targetValue: +m[2] * (m[3].toLowerCase() === "m" ? 60 : 1),
-          intensity: "hrPercent", low: Math.max(50, Math.round(lowBpm / max * 100)), high: Math.min(100, Math.round(highBpm / max * 100))
-        });
-        continue;
-      }
-      return null; // baris tak dikenal: jangan kirim program setengah benar
-    }
-    flush();
-    return blocks.length ? { name: ("RunSense · " + (r.title || "Sesi")).slice(0, 40), blocks } : null;
-  }
-  async function sendDirect() {
-    if (!watchR) return;
-    const c = toCourse(watchR);
-    const b = $("#btnWatchDirect");
-    if (!c) { setWatchStatus("Sesi ini belum bisa dikirim sebagai program. Pakai Salin teks.", true); return; }
-    b.disabled = true;
-    setWatchStatus("Mengirim ke jam…");
-    try {
-      const cs = await tryRn("getCourses");
-      if (cs && cs.enabled === false) {
-        if (!confirm("Program lari di jam masih eksperimental dan belum teruji di jam. Aktifkan?")) { setWatchStatus("Dibatalkan."); b.disabled = false; return; }
-        await rn("setCoursesEnabled", true);
-      }
-      await rnCall("pushRunningCourse", [c], 120000);
-      try { // simpan rencana lokal agar analisis kepatuhan tetap jalan tanpa Intervals.icu
-        const d = new Date(), day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), bw = buildWorkout(watchR);
-        state.workouts = state.workouts || {};
-        state.workouts[day] = { day, title: String(watchR.title || "Sesi lari"), text: bw.text, segments: bw.segments || [], steps: [], eventId: null, savedAt: Date.now(), via: "huawei-direct" };
-        persist();
-      } catch (_) {}
-      setWatchStatus("Terkirim. Cek di aplikasi latihan lari di jam. Analisis zona HR RunSense memakai 7 zona LTHR; zona bawaan jam diatur terpisah di aplikasi jam.");
-    } catch (e) {
-      setWatchStatus("Gagal: " + String((e && e.message) || e) + ". Pakai Salin teks.", true);
-    }
-    b.disabled = false;
-  }
-
-  /* ---------- Panel Jam: pair, putus, sinkron, sensor ---------- */
-  const jam = { st: null, bg: null, sum: null, stress: null, sensors: null, link: null, battery: null, scan: null, busy: false, msg: "", open: false };
-  const LINK_LB = { disconnected: "Terputus", connecting: "Menyambung…", authenticating: "Memverifikasi…", initializing: "Menyiapkan…", connected: "Tersambung", syncing: "Menyinkronkan…" };
-
-  function openJam() {
-    jam.open = true;
-    jam.msg = "";
-    $("#jamModal").classList.add("show");
-    renderJam();
-    jamLoad();
-  }
-  function closeJam() {
-    jam.open = false;
-    jam.scan = null;
-    $("#jamModal").classList.remove("show");
-  }
-  async function jamLoad() {
-    if (!native()) { renderJam(); return; }
-    const q = (m) => tryRn(m).catch(() => undefined);
-    const r = await Promise.all([q("getWatchState"), q("getBackgroundStatus"), q("getWatchImportSummary"), q("getStressStatus"), q("getHealthSensors")]);
-    jam.st = r[0] && typeof r[0] === "object" ? r[0] : null;
-    jam.bg = r[1] || null;
-    jam.sum = r[2] || null;
-    jam.stress = r[3] || null;
-    jam.sensors = r[4] || null;
-    jam.link = null;
-    jam.battery = null;
-    const remembered = (jam.st && jam.st.address) || (jam.bg && jam.bg.address);
-    // APK lama tidak punya getWatchState: status sambungan ditebak dari pembacaan baterai.
-    if (!jam.st && remembered) {
-      try {
-        const v = await rnCall("refreshBattery", [], 20000);
-        jam.link = "connected";
-        jam.battery = v && typeof v === "object" ? v.level : v;
-      } catch (e) {
-        jam.link = /belum tersambung/i.test(String((e && e.message) || e)) ? "disconnected" : null;
-      }
-    }
-    renderJam();
-  }
-  function swRow(id, title, sub, on, off) {
-    return `<div class="sw-row"><div><b>${title}</b><span>${sub}</span></div>` +
-      `<button type="button" class="chip${on ? " active" : ""}"${jam.busy || off ? " disabled" : ""} onclick="jamToggle('${id}')">${on ? "Nyala" : "Mati"}</button></div>`;
-  }
-  function devRow(d) {
-    const tag = d.support === "unsupported" ? " · tidak didukung" : d.support === "experimental" ? " · eksperimental" : "";
-    return `<div class="dev-row"><div><b>${esc(d.name || d.address)}</b><span>${esc(d.model || "")}${tag}</span></div>` +
-      `<button class="chip" type="button"${jam.busy ? " disabled" : ""} data-a="${esc(d.address)}" onclick="jamConnect(this.dataset.a)">Sambung</button></div>`;
-  }
-  function renderJam() {
-    const el = $("#jamBody");
-    if (!el) return;
-    if (!native()) {
-      el.innerHTML = '<p class="hint">Bagian ini hanya jalan di aplikasi RunSense (APK). Di browser, data lari tetap dari Intervals.icu.</p>';
-      return;
-    }
-    const st = jam.st, bg = jam.bg || {}, sum = jam.sum || {};
-    const name = (st && st.name) || bg.name || "";
-    const addr = (st && st.address) || bg.address || "";
-    const link = st ? st.link : jam.link;
-    const battery = st ? st.battery : jam.battery;
-    const on = link === "connected" || link === "syncing";
-    const dis = jam.busy ? " disabled" : "";
-    let h = `<div class="jam-st"><i class="sync-dot${on ? "" : " off"}"></i><b>${esc(name || "Belum ada jam")}</b>` +
-      `<span>${link ? esc(LINK_LB[link] || link) : addr ? "Status belum diketahui" : ""}${battery != null && battery !== "" ? " · " + esc(battery) + "%" : ""}</span></div>`;
-    const stats = [];
-    if (sum.wellnessDays != null) stats.push(sum.wellnessDays + " hari wellness");
-    if (sum.workouts != null) stats.push(sum.workouts + " latihan");
-    if (state.hwLast) stats.push("masuk " + hhmm(state.hwLast));
-    if (stats.length) h += `<div class="hint">${esc(stats.join(" · "))}</div>`;
-    h += `<div class="btn-row"><button class="btn btn-primary sm" type="button"${dis} onclick="jamSync()">Sinkron</button>` +
-      `<button class="btn btn-outline sm" type="button"${dis} onclick="jamFull()">Semua riwayat</button></div>`;
-
-    h += '<div class="jam-sec">Pasangan</div>';
-    if (jam.scan) {
-      h += jam.scan.running
-        ? '<div class="hint">Mencari jam di sekitar…</div>'
-        : jam.scan.list.length
-          ? jam.scan.list.map(devRow).join("")
-          : '<div class="hint">Tidak ada jam ketemu. Dekatkan jam, nyalakan Bluetooth, coba lagi.</div>';
-    }
-    h += `<div class="btn-row"><button class="btn btn-outline sm" type="button"${dis} onclick="jamPair()">${addr ? "Ganti jam" : "Pasangkan jam"}</button>`;
-    if (st && addr && !on) h += `<button class="btn btn-outline sm" type="button"${dis} data-a="${esc(addr)}" onclick="jamConnect(this.dataset.a)">Sambung</button>`;
-    if (st && on) h += `<button class="btn btn-outline sm" type="button"${dis} onclick="jamDisc()">Putuskan</button>`;
-    if (addr) h += `<button class="btn btn-outline sm" type="button"${dis} onclick="jamForget()">Lupakan jam</button>`;
-    h += "</div>";
-    if (!jam.st) h += '<div class="hint">Pair dan sambung lewat layar Koneksi bawaan aplikasi. "Lupakan jam" memutus dan menghapus pasangan.</div>';
-
-    const rows = [];
-    if (jam.stress) {
-      const off = jam.stress.supported === false && jam.stress.knownSupported === false;
-      rows.push(swRow("stress", "Stres otomatis", off ? "Sambungkan jam dulu, atau jam ini tidak mendukung." : "Dasar HRV semalam dan skor stres. Pakai jam saat tidur.", !!jam.stress.enabled, off));
-    }
-    if (jam.sensors) {
-      rows.push(swRow("hr", "Detak jantung otomatis", "Sumber RHR harian.", !!jam.sensors.automaticHeartRate, false));
-      rows.push(swRow("sleep", "TruSleep", "Sumber data tidur.", !!jam.sensors.truSleep, false));
-    }
-    if (jam.bg && jam.bg.enabled != null) {
-      rows.push(swRow("bg", "Sinkron latar belakang", jam.bg.enabled ? "Tiap " + (jam.bg.syncIntervalMinutes || "—") + " menit" : "Jam disinkron otomatis saat HP dekat.", !!jam.bg.enabled, false));
-    }
-    if (rows.length) h += '<div class="jam-sec">Data dari jam</div>' + rows.join("");
-    h += `<div class="jam-msg">${esc(jam.msg)}</div>`;
-    el.innerHTML = h;
-  }
-  async function jamDo(busyMsg, fn, okMsg) {
-    if (jam.busy) return false;
-    jam.busy = true;
-    jam.msg = busyMsg;
-    renderJam();
-    let ok = false;
-    try {
-      await fn();
-      jam.msg = okMsg || "";
-      ok = true;
-    } catch (e) {
-      jam.msg = noMethod(e) ? "APK ini belum punya fitur itu. Pakai layar Koneksi bawaan." : "Gagal: " + String((e && e.message) || e);
-    }
-    jam.busy = false;
-    await jamLoad();
-    return ok;
-  }
-  const jamSync = () => jamDo("Sinkron dari jam…", async () => { await rnCall("syncNow", [], 300000); await pullWatch(); }, "Sinkron selesai.");
-  function jamFull() {
-    if (!confirm("Tarik seluruh riwayat dari jam? Bisa beberapa menit. Jaga jam tetap dekat.")) return;
-    return jamDo("Menarik riwayat penuh…", async () => { await rnCall("syncFullHistory", [], 900000); await pullWatch(); }, "Riwayat selesai ditarik.");
-  }
-  async function openNativePair() {
-    try { await rn("openScreen", "/watch"); jam.msg = "Selesaikan pairing di layar Koneksi, lalu kembali ke sini."; }
-    catch (e) { jam.msg = "Gagal membuka layar Koneksi: " + String((e && e.message) || e); }
-    renderJam();
-  }
-  async function jamPair() {
-    if (jam.busy) return;
-    if (caps.scanWatches === false) { await openNativePair(); return; }
-    jam.scan = { running: true, list: [] };
-    jam.msg = "";
-    renderJam();
-    try {
-      const l = await rnCall("scanWatches", [8000], 40000);
-      caps.scanWatches = true;
-      jam.scan = { running: false, list: Array.isArray(l) ? l : [] };
-    } catch (e) {
-      jam.scan = null;
-      if (noMethod(e)) { caps.scanWatches = false; await openNativePair(); return; }
-      jam.msg = "Gagal mencari: " + String((e && e.message) || e);
-    }
-    renderJam();
-  }
-  async function jamConnect(addr, confirmed) {
-    if (!addr || jam.busy) return;
-    jam.busy = true;
-    jam.msg = "Menyambung…";
-    renderJam();
-    let again = false;
-    try {
-      await rnCall("connectWatch", [String(addr), !!confirmed], 90000);
-      jam.msg = "Tersambung.";
-      jam.scan = null;
-    } catch (e) {
-      const m = String((e && e.message) || e);
-      if (/ERR_BIND_CONFIRMATION/.test(m)) {
-        if (confirm("Jam ini belum pernah diikat dengan HP ini. Ikatan pertama menggantikan pasangan HP-nya yang sekarang (mis. Huawei Health). Konfirmasi juga diminta di layar jam. Lanjutkan?")) again = true;
-        else jam.msg = "Dibatalkan.";
-      } else {
-        jam.msg = noMethod(e) ? "APK ini belum punya sambung dari sini. Pakai layar Koneksi bawaan." : "Gagal menyambung: " + m;
-      }
-    }
-    jam.busy = false;
-    if (again) return jamConnect(addr, true);
-    await jamLoad();
-  }
-  function jamForget() {
-    if (!confirm("Lupakan jam ini? Sambungan diputus dan pasangannya dihapus dari aplikasi. Data lari yang sudah masuk ke RunSense tetap ada.")) return;
-    return jamDo("Memutus…", () => rnCall("forgetDevice", [], 30000), "Jam dilupakan.");
-  }
-  const jamDisc = () => jamDo("Memutus sambungan…", () => rnCall("disconnectWatch", [], 30000), "Terputus. Sambung lagi dari sini.");
-  function jamToggle(id) {
-    if (id === "stress") {
-      const on = !(jam.stress && jam.stress.enabled);
-      return jamDo(on ? "Kalibrasi stres 1 menit. Duduk diam, jam di pergelangan." : "Mematikan stres otomatis…",
-        () => rnCall("setAutomaticStress", [on], 180000), on ? "Stres otomatis nyala." : "Stres otomatis mati.");
-    }
-    if (id === "hr" || id === "sleep") {
-      const key = id === "hr" ? "automaticHeartRate" : "truSleep";
-      const on = !(jam.sensors && jam.sensors[key]);
-      return jamDo("Mengirim ke jam…", () => rnCall("setHealthSensor", [key, on], 60000), "Tersimpan.");
-    }
-    if (id === "bg") {
-      const on = !(jam.bg && jam.bg.enabled);
-      return jamDo(on ? "Menyalakan…" : "Mematikan…", () => rnCall("setBackgroundEnabled", [on], 30000), on ? "Sinkron latar nyala." : "Sinkron latar mati.");
-    }
-  }
-  window.nativeWatchState = function (v) {
-    if (v && typeof v === "object") { jam.st = v; if (jam.open) renderJam(); }
-  };
-
-
-  function raceClock(s){s=Math.max(0,Math.round(+s||0));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
-  function raceDistanceToken(k){return (Math.round(k*100)/100).toString().replace(/\.0+$/,"")+"km";}
-  function ensureRaceStrategy(){
-    const d=+state.raceDist||0,t=parseRaceTime(state.raceGoal),date=state.race||"",old=state.raceStrategy;
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!d||!t)return null;
-    if(old&&old.date===date&&old.targetSeconds===t&&Math.abs(old.distance-d)<.001)return old;
-    const p=t/d,parts=[["Awal · kendalikan",.2,10,"Jangan terpancing start cepat; napas tetap terkendali."],["Tengah · stabil",.6,0,"Jaga ritme sasaran dan evaluasi kondisi berkala."],["Akhir · progresif",.2,-10,"Naikkan usaha hanya jika form dan napas masih terjaga."]];
-    let rem=d;const segments=parts.map((x,i)=>{const km=i===2?rem:Math.round(d*x[1]*100)/100;rem=Math.round((rem-km)*100)/100;return{name:x[0],distance:km,pace:p+x[2],cue:x[3]};});
-    state.raceStrategy={version:1,date,distance:d,goalLabel:state.raceGoal,targetSeconds:t,targetPace:p,segments,createdAt:Date.now(),eventId:null,sentAt:null};
-    try{localStorage.setItem("runsense_race_strategy",JSON.stringify(state.raceStrategy));}catch(_){}persist();
-    return state.raceStrategy;
-  }
-  function renderRaceMenu(){
-    const d=+state.raceDist||0,t=parseRaceTime(state.raceGoal),st=ensureRaceStrategy();
-    const put=(id,v)=>{const e=$("#"+id);if(e)e.textContent=v;};
-    put("raceMenuDistance",d?d+" km":"Belum diatur");put("raceMenuDate",state.race||"Belum diatur");put("raceMenuGoal",state.raceGoal||"Belum diatur");put("raceMenuPace",t&&d?raceClock(t/d)+"/km":"—");
-    put("raceMenuReadiness",state.race&&d&&t?"Target waktu adalah sasaran yang kamu masukkan, bukan prediksi atau jaminan.":"Lengkapi tanggal, jarak, dan target di Pengaturan.");
-    const valid=st&&st.date===state.race&&st.targetSeconds===t&&Math.abs(st.distance-d)<.001;
-    const body=$("#raceStrategyBody"),send=$("#btnRaceSend");
-    if(body)body.innerHTML=!valid?"Strategi belum dibuat untuk target lomba saat ini.":'<p class="race-status good">Strategi tersimpan · '+st.date+'</p>'+st.segments.map(x=>'<div class="race-segment"><b>'+raceDistanceToken(x.distance)+'</b><div><b>'+esc(x.name)+'</b><span>'+raceClock(x.pace-5)+'–'+raceClock(x.pace+5)+'/km · '+esc(x.cue)+'</span></div></div>').join("");
-    if(send)send.disabled=!valid||!state.apiKey||state.apiKey==="demo";
-    refreshRaceEvaluation(false);
-  }
-  function generateRaceStrategy(){
-    const st=ensureRaceStrategy();
-    if(!st){showError("Lengkapi tanggal, jarak, dan target waktu di Pengaturan.");return;}
-    renderRaceMenu();
-  }
-  function sendRaceStrategy(){
-    const st=state.raceStrategy;if(!st||st.date!==state.race||st.targetSeconds!==parseRaceTime(state.raceGoal)){showError("Buat ulang strategi karena target lomba berubah.");return;}
-    if(!state.apiKey||state.apiKey==="demo"){showError("Hubungkan Intervals.icu terlebih dahulu.");return;}
-    const lines=["Strategi Lomba "+st.distance+" km",""];st.segments.forEach((x,i)=>{lines.push(x.name);lines.push("- "+raceDistanceToken(x.distance)+" "+raceClock(x.pace-5)+"-"+raceClock(x.pace+5)+"/km Pace");lines.push("# "+x.cue);if(i<2)lines.push("");});
-    const r={title:"Strategi Lomba "+st.distance+"K",duration:"Target "+st.goalLabel,pace:raceClock(st.targetPace)+"/km rata-rata",hr:"Atur usaha sesuai kondisi",wl:lines,steps:st.segments.map(x=>[x.name,raceDistanceToken(x.distance)]),tag:"LOMBA"};
-    const built=buildWorkout(r);if(!built.structured){showError("Struktur workout strategi tidak valid.");return;}
-    st.workoutText=built.text;persist();openWatch(r,st.date);$("#watchTitle").textContent="Strategi lomba";$("#watchSub").textContent="Dijadwalkan pada tanggal lomba. Periksa segmen dan target pace sebelum mengirim.";$("#watchText").value=built.text;$("#btnWatchSend").textContent="Kirim strategi lomba";$("#btnWatchSend").disabled=false;
-  }
-  function refreshRaceEvaluation(showMsg){
-    const el=$("#raceEvaluation"),st=state.raceStrategy;if(!el)return;
-    if(!st||!st.eventId){el.innerHTML='<p class="race-note">Kirim strategi lomba terlebih dahulu. Evaluasi menggunakan snapshot strategi yang tersimpan.</p>';return;}
-    const runs=(state.acts||[]).filter(a=>{if(a[1]!=="run"||!a[0]||!(a[3]>0))return false;const d=new Date(a[0]);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")===st.date;});
-    if(!runs.length){el.innerHTML='<p class="race-note">Aktivitas pada '+st.date+' belum ditemukan. Sinkronkan Intervals.icu setelah lomba.</p>';return;}
-    const a=runs.slice().sort((x,y)=>Math.abs(x[3]-st.distance)-Math.abs(y[3]-st.distance))[0],sx=a[9]&&state.sx?state.sx[String(a[9])]:null,dist=+a[3],secs=(+a[2]||0)*60,pace=dist?secs/dist:0,delta=secs-st.targetSeconds,splits=sx&&Array.isArray(sx.splits)?sx.splits:[],rows=[];
-    if(splits.length){let cur=0;st.segments.forEach(seg=>{const end=cur+seg.distance,ss=splits.filter(q=>+q.km>cur&&+q.km<=end+.001).map(q=>+q.paceMinPerKm*60).filter(Number.isFinite);rows.push({seg,actual:ss.length?ss.reduce((x,y)=>x+y,0)/ss.length:null});cur=end;});}
-    let h='<div class="race-status '+(delta<=0?"good":"warn")+'">'+(delta<=0?"Target waktu tercapai":"Target waktu belum tercapai")+' · '+raceClock(secs)+' vs '+raceClock(st.targetSeconds)+'</div><div class="race-eval-row"><span>Jarak aktual</span><b>'+dist.toFixed(2)+' km</b></div><div class="race-eval-row"><span>Pace rata-rata</span><b>'+raceClock(pace)+'/km</b></div><div class="race-eval-row"><span>Selisih waktu</span><b>'+(delta>0?"+":"−")+raceClock(Math.abs(delta))+'</b></div>';
-    if(rows.length){h+='<p class="race-note">Pace segmen aktual dibanding strategi</p>';rows.forEach(x=>{h+='<div class="race-eval-row"><span>'+esc(x.seg.name)+'</span><b>'+(x.actual==null?"Split tidak lengkap":raceClock(x.actual)+"/km · "+(Math.abs(x.actual-x.seg.pace)<=5?"sesuai":x.actual>x.seg.pace?"lebih lambat":"lebih cepat"))+'</b></div>';});}
-    else h+='<p class="race-note">Split per km belum tersedia. Kepatuhan tiap segmen belum bisa dipastikan; evaluasi sementara hanya memakai waktu dan pace rata-rata.</p>';
-    h+='<p class="race-note">Dibandingkan dengan snapshot strategi tersimpan pada '+new Date(st.createdAt).toLocaleString("id-ID")+'.</p>';el.innerHTML=h;if(showMsg)showError("Evaluasi aktivitas lomba diperbarui.");
-  }
-  window.generateRaceStrategy=generateRaceStrategy;window.sendRaceStrategy=sendRaceStrategy;window.refreshRaceEvaluation=()=>refreshRaceEvaluation(true);
 
   /* ---------- init ---------- */
   /* ---------- Kekuatan di rumah, tes bicara, fueling ---------- */
   const ld = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
-  const sv = (k, v) => { if (state.apiKey === "demo") return; try { localStorage.setItem(k, JSON.stringify(v)); queueRunSenseMcpSync(); } catch (_) {} };
-  const yAgo = (n) => { const d = new Date(Date.now() - n * 864e5); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const L5 = (a, b, c, d, e) => [a, b, c, d, e];
-  const STR_MENU = [
-    { id: "hip", n: "Pinggul stabil", mv: [["Jembatan pinggul 1 kaki", L5("2×8", "2×10", "3×10", "3×12", "3×12 pelan")], ["Step-up ke kursi", L5("2×8", "2×10", "3×10", "3×12", "3×12 pelan")], ["Side plank, tiap sisi", L5("2×20 dtk", "2×30 dtk", "3×30 dtk", "3×40 dtk", "3×45 dtk")]] },
-    { id: "calf", n: "Betis kuat", mv: [["Angkat tumit 1 kaki, lutut lurus", L5("2×8", "2×10", "3×8 turun 3 dtk", "4×6 + ransel", "4×6 + ransel berat")], ["Angkat tumit duduk, lutut ditekuk", L5("1×60 dtk", "1×90 dtk", "1×2 mnt", "1×2 mnt + ransel", "1×2 mnt + ransel berat")]] },
-    { id: "leg", n: "Kaki satu sisi", mv: [["Split squat", L5("2×8", "2×10", "3×10", "3×12", "3×12 + ransel")], ["Berdiri 1 kaki", L5("2×30 dtk", "2×45 dtk", "3×45 dtk", "3×30 dtk mata tertutup", "3×45 dtk mata tertutup")]] },
-    { id: "core", n: "Inti", mv: [["Plank", L5("2×30 dtk", "2×40 dtk", "3×40 dtk", "3×50 dtk", "3×60 dtk")], ["Dead bug", L5("2×8", "2×10", "3×10", "3×12", "3×12 pelan")]] },
-    { id: "drill", n: "Drill 5 menit", mv: [["Marching / A-skip", L5("2×20 m marching", "2×20 m A-skip pelan", "3×20 m A-skip", "3×20 m A-skip cepat", "4×20 m A-skip cepat")], ["Skip lutut tinggi", L5("2×15 dtk", "2×20 dtk", "3×20 dtk", "3×25 dtk", "3×30 dtk")]] }
-  ];
-  const STR = Object.assign({ log: [], lv: {}, st: {}, sk: {}, fc: null }, ld("runsense_str", {}));
-  const TT = ld("runsense_tt", {}), FU = ld("runsense_fuel", {});
+  const sv = (k, v) => { if (state.apiKey === "demo") return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   const FEEL = ld("runsense_feel_v1", {today:{},sessions:{}});
   FEEL.today = FEEL.today || {}; FEEL.sessions = FEEL.sessions || {};
-  let strSel = null, strFo = null;
   function frielPlanInfo() {
     const engine = window.RunSenseFrielEngine;
     if (!engine || typeof engine.inspect !== "function") return null;
     const activities = (state.acts || []).map(a => ({ timestamp:Number(a[0])||0, kind:a[1], duration:Number(a[2])||0, distance:Number(a[3])||0, hr:Number(a[4])||0 }));
     return engine.inspect({ now:Date.now(), activities, raceDate:state.race||"", raceDistance:Number(state.raceDist)||0, lthr:lthrNow(), recoveryCycle:state.recoveryCycle||3 });
   }
-  const strTarget = () => {
-    const p = frielPlanInfo(), phase = p && p.phase && p.phase.name;
-    if (["prep","base1","base2"].includes(phase)) return 2;
-    if (["base3","build","peak"].includes(phase)) return 1;
-    return 0;
-  };
-  function strWeekDone() { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const s = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); return STR.log.filter((e) => e.s === "done" && e.d >= s).length; }
   /* Menu yang boleh hari ini: sakit/hari lomba tanpa menu; kaki satu sisi tidak sehari sebelum quality/long; drill mulai tahap 3 */
-  function strMenus() {
-    const fl = flagInfo(), phase = frielPlanInfo()?.phase?.name, st = stage().s, tomorrow = (new Date().getDay() + 1) % 7, tm = planOf(tomorrow), tq = tm && (tm.t === "quality" || tm.t === "long");
-    const tomorrowHard = hasPlan() ? !!tq : [2,4,6].includes(tomorrow);
-    if ((fl && fl.lv === 2) || phase === "race") return [];
-    return STR_MENU.filter((m) => !(m.id === "drill" && (st < 3 || fl)) && !(m.id === "leg" && (tomorrowHard || fl)));
-  }
-  function strSuggest(ms) {
-    const f = STR.fc && STR.fc.d >= yAgo(28) ? STR.fc : null, want = f && f.hd ? "hip" : f && f.ov ? "drill" : null, lg = STR.log[STR.log.length - 1];
-    if (want && ms.find((x) => x.id === want) && !(lg && lg.m === want && lg.d >= yAgo(2))) return want;
-    const last = (id) => { const e = STR.log.filter((x) => x.m === id && x.s === "done").pop(); return e ? e.d : ""; };
-    return ms.slice().sort((a, b) => (last(a.id) < last(b.id) ? -1 : last(a.id) > last(b.id) ? 1 : 0))[0].id;
-  }
-  function strPick(id) { strSel = id; strRender(); }
-  function strMark(s) {
-    const m = strMenus().find((x) => x.id === strSel); if (!m) return;
-    const t = ymd(); STR.prev = JSON.stringify({ log: STR.log, lv: STR.lv, st: STR.st, sk: STR.sk }); STR.up = null;
-    STR.log = STR.log.filter((e) => e.d !== t); STR.log.push({ d: t, m: m.id, s, lv: m.mv.map((_, i) => STR.lv[m.id + ":" + i] || 0) });
-    if (s === "done") {
-      STR.sk[m.id] = 0; STR.st[m.id] = (STR.st[m.id] || 0) + 1;
-      const phase = frielPlanInfo()?.phase?.name;
-      if (STR.st[m.id] >= 2 && !flagInfo() && !["peak","taper","race","transition"].includes(phase)) { m.mv.forEach((_, i) => { const k = m.id + ":" + i; STR.lv[k] = Math.min(4, (STR.lv[k] || 0) + 1); }); STR.st[m.id] = 0; STR.up = m.id; }
-    } else { STR.st[m.id] = 0; STR.sk[m.id] = (STR.sk[m.id] || 0) + 1; }
-    STR.log = STR.log.slice(-200); sv("runsense_str", STR); strRender();
-  }
-  function strUndo() { if (STR.prev) Object.assign(STR, JSON.parse(STR.prev)); STR.up = null; sv("runsense_str", STR); strRender(); }
-  function strForm() { strFo = {}; strRender(); }
-  function strFa(k, v) { strFo[k] = v; if (strFo.ov != null && strFo.hd != null && strFo.pn != null) { STR.fc = Object.assign({ d: ymd() }, strFo); strFo = null; strSel = null; sv("runsense_str", STR); } strRender(); }
-  function strFormHTML() {
-    if (strFo) {
-      const q = [["ov", "Kaki mendarat jauh di depan badan?"], ["hd", "Panggul turun ke satu sisi saat satu kaki menapak?"], ["pn", "Ada nyeri atau bengkak?"]];
-      return `<div class="label" style="margin-top:14px">Cek form · rekam 20 detik dari samping dan belakang</div>` + q.map(([k, t]) => `<p class="hint" style="margin:8px 0 4px">${t}</p><div class="ty-chips"><button class="ty-chip${strFo[k] === 1 ? " on" : ""}" type="button" onclick="strFa('${k}',1)">Ya</button><button class="ty-chip${strFo[k] === 0 ? " on" : ""}" type="button" onclick="strFa('${k}',0)">Tidak</button></div>`).join("");
-    }
-    const f = STR.fc;
-    if (f && f.d >= yAgo(28)) return f.pn ? `<div class="insight" style="margin-top:12px">Cek form terakhir: ada nyeri atau bengkak. Tandai Kaki "Was-was" bila masih terasa. Kalau tidak turun dalam 3 hari, periksakan ke dokter atau fisioterapis.</div>` : "";
-    return `<button class="link" type="button" style="margin-top:10px" onclick="strForm()">Cek form bulanan (3 ketukan)</button>`;
-  }
-  function strRender() {
-    const el = $("#strCard"); if (!el) return;
-    const ms = strMenus();
-    if (!ms.length || !state.athlete) { el.style.display = "none"; return; }
-    el.style.display = "";
-    if (!strSel || !ms.find((x) => x.id === strSel)) strSel = strSuggest(ms);
-    const m = ms.find((x) => x.id === strSel), fl = flagInfo(), phase = frielPlanInfo()?.phase?.name, t = ymd(), today = STR.log.find((e) => e.d === t);
-    const light = !!fl || ["peak","taper","race","transition"].includes(phase) || (STR.sk[m.id] || 0) >= 3;
-    const lvT = (i) => (light ? 0 : Math.min(4, STR.lv[m.id + ":" + i] || 0));
-    let note = "";
-    if (light) note = fl ? "Kaki sedang ditandai, jadi versi paling ringan dulu dan level tidak naik." : ["peak","taper","race","transition"].includes(phase) ? "Fase lomba atau transisi: cukup aktivasi ringan; jangan mengejar beban." : "Beberapa kali dilewati, jadi dipendekkan ke versi minimum. Satu kali Sudah mengembalikan levelnya.";
-    else if (STR.up === m.id) note = "Level naik karena dua sesi terakhir menu ini selesai.";
-    else if (STR.log.length && !STR.log.some((e) => e.s === "done" && e.d >= yAgo(14))) note = "Dua minggu tanpa sesi kekuatan. Mulai dari yang paling mudah hari ini.";
-    el.innerHTML = `<div class="label">Kekuatan hari ini · ${strWeekDone()}/${strTarget()} minggu ini</div>` +
-      `<div class="ty-chips">${ms.map((x) => `<button class="ty-chip${x.id === strSel ? " on" : ""}" type="button" onclick="strPick('${x.id}')">${x.n}</button>`).join("")}</div>` +
-      m.mv.map((v, i) => `<div class="prg-row"><span>${v[0]}</span><b>${v[1][lvT(i)]}</b></div>`).join("") +
-      (note ? `<div class="insight" style="margin-top:10px">${note}</div>` : "") +
-      (today ? `<p class="hint">Hari ini ${today.s === "done" ? "sudah" : "dilewati"}: ${STR_MENU.find((x) => x.id === today.m).n}. <button class="link" type="button" onclick="strUndo()">Batalkan</button></p>`
-        : `<div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-primary sm" type="button" onclick="strMark('done')">Sudah</button><button class="btn btn-outline sm" type="button" onclick="strMark('skip')">Skip</button></div>`) +
-      strFormHTML() + pqHTML();
-  }
 
   // Catatan strength kalender: tanggal dihitung relatif ke minggu Senin–Minggu yang sedang ditampilkan.
-  function strMenuName(id) { const m = STR_MENU.find(x => x.id === id); return m ? m.n : "Strength"; }
-  function strDayEntry(dow) {
-    const now = new Date(), monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + ((dow + 6) % 7));
-    const key = monday.getFullYear()+"-"+String(monday.getMonth()+1).padStart(2,"0")+"-"+String(monday.getDate()).padStart(2,"0");
-    return STR.log.filter(e => e.d === key).slice(-1)[0] || null;
-  }
   // Beban strength adalah heuristik paparan, bukan skor cedera. Tahap awal sengaja nyaris netral.
-  function strengthLoad48h() {
-    const now = Date.now(), weights = { hip:1, calf:1.2, leg:1.25, core:0.1, drill:0.55 };
-    let legLoad = 0, total = 0, sessions = [];
-    STR.log.filter(e => e.s === "done").forEach(e => {
-      const ms = new Date(e.d+"T12:00:00").getTime(), age = now-ms;
-      if (!Number.isFinite(ms) || age < -12*3600000 || age > 48*3600000) return;
-      const m = STR_MENU.find(x => x.id === e.m); if (!m) return;
-      const levels = Array.isArray(e.lv) ? e.lv : m.mv.map((_,i) => STR.lv[e.m+":"+i] || 0);
-      const level = levels.length ? levels.reduce((a,b)=>a+(+b||0),0)/levels.length : 0;
-      const dose = (weights[e.m] || 0.5) * (1 + level*0.45);
-      total += dose; if (["hip","calf","leg","drill"].includes(e.m)) legLoad += dose;
-      sessions.push({m:e.m,dose,age});
-    });
-    return { legLoad, total, sessions, caution: legLoad >= 3.4 };
-  }
   /* Tes bicara: 2 dari 3 easy terakhir terputus → rentang easy dilonggarkan 5% */
-  function ttK() {
-    const L = (state.acts || []).filter((a) => a[1] === "run" && TT[a[0]] && detectType(a).type === "easy").slice(-3);
-    return L.length >= 2 && L.filter((a) => TT[a[0]] >= 2).length >= 2 ? 0.05 : 0;
-  }
-  const chipRow = (cur, opts, fn, ms) => `<div class="ty-chips">` + opts.map(([k, t]) => `<button class="ty-chip${cur === k ? " on" : ""}" type="button" onclick="${fn}(${ms},${k})">${t}</button>`).join("") + `</div>`;
-  function ttHTML(a) {
-    if (a[1] !== "run") return "";
-    const v = TT[a[0]] || 0;
-    return `<div class="sa-flow"><div class="sa-card"><div class="sa-head"><span class="sa-title">Tes bicara</span></div><div class="sa-note">Saat lari ini, kamu bisa ngobrol?</div>` + chipRow(v, [[1, "Lancar"], [2, "Terputus"], [3, "Tidak bisa"]], "setTT", a[0]) +
-      (v >= 2 && detectType(a).type === "easy" ? `<div class="sa-sub">Easy yang membuat obrolan terputus berarti terlalu cepat. Bila terjadi dua kali, coach melonggarkan pace easy sedikit.</div>` : "") + `</div></div>`;
-  }
-  function setTT(ms, v) { TT[ms] = TT[ms] === v ? 0 : v; sv("runsense_tt", TT); processData(); openAct(ms); }
-  function fuHTML(a) {
-    if (a[1] !== "run" || !(a[3] >= 10 || a[2] >= 60)) return "";
-    return `<div class="sa-flow"><div class="sa-card"><div class="sa-head"><span class="sa-title">Fueling</span></div><div class="sa-note">Makan atau minum karbo saat lari ini?</div>` + chipRow(FU[a[0]] || 0, [[1, "Tidak"], [2, "Gel / permen"], [3, "Minuman karbo"]], "setFU", a[0]) +
-      `<div class="sa-sub">Dipakai kartu daya tahan untuk membandingkan lari dengan dan tanpa fueling. Untuk maraton, 60–90 g karbo per jam dilatih bertahap.</div></div></div>`;
-  }
-  function setFU(ms, v) { FU[ms] = FU[ms] === v ? 0 : v; sv("runsense_fuel", FU); openAct(ms); if ($("#progressBody")) renderProgress(); }
-  function fuNote(list) {
-    const g = (w) => list.filter((o) => (w ? FU[o.x[0]] >= 2 : FU[o.x[0]] === 1)).map((o) => o.d.effDrop).filter(Number.isFinite), md = (x) => { const s = x.slice().sort((p, q) => p - q); return s[s.length >> 1]; };
-    const tot = list.filter((o) => FU[o.x[0]]).length, a = g(1), b = g(0);
-    if (!tot) return '<div class="prg-insight">Catat fueling tiap lari panjang di detail sesi supaya penurunan efisiensi bisa dibandingkan dengan dan tanpa karbo.</div>';
-    let t = "Fueling tercatat di " + tot + " dari " + list.length + " lari.";
-    if (a.length >= 2 && b.length >= 2) t += " Penurunan efisiensi median " + Math.round(md(a) * 10) / 10 + "% dengan karbo vs " + Math.round(md(b) * 10) / 10 + "% tanpa.";
-    return '<div class="prg-insight">' + t + "</div>";
-  }
-  Object.assign(window, { strPick, strMark, strUndo, strForm, strFa, setTT, setFU, feelSet, feelSaveToday, feelSessionSet, feelReopen, feelCancel });
+  Object.assign(window, { feelSet, feelSaveToday, feelSessionSet, feelReopen, feelCancel });
 
   /* ---------- Kadens, panjang langkah, tes mini, PAR-Q ---------- */
   const cadN = (v) => { v = +v; return v > 0 ? (v < 120 ? v * 2 : v) : 0; };
   const cadOf = (a) => { const g = segOf(a); if (g && g.runOnly.cadence > 0) return cadN(g.runOnly.cadence); return cadN(a[11]); };
   const strideOf = (a) => { const c = cadOf(a), p = actPace(a); return c > 0 && p > 0 ? 1000 / (p * 60) / (c / 60) : 0; };
-  const mdn = (x) => { const s = x.slice().sort((p, q) => p - q); return s[s.length >> 1]; };
   const m2 = (v) => (Math.round(v * 100) / 100).toString().replace(".", ",") + " m";
   const inpS = "width:31%;padding:9px 10px;border-radius:10px;border:1px solid var(--card-border);background:var(--el);color:var(--tx);font:inherit";
   /* Kepatuhan per rep: bagian kerja harus benar-benar lari, bagian recovery harus benar-benar jalan (kadens+kecepatan). */
-  function adhHTML(a) {
-    const sx = a && a[9] && state.sx ? state.sx[String(a[9])] : null;
-    if (!sx || sx.planSource !== "local-plan" || !Array.isArray(sx.segments)) return "";
-    const segs = sx.segments.filter((q) => (q.type === "work" || q.type === "recovery") && q.runShare != null);
-    if (segs.length < 2) return "";
-    const rows = segs.map((q, i) => {
-      const okRun = q.type === "work" ? q.runShare >= 0.7 : q.runShare <= 0.3;
-      const mm = Math.floor(q.duration / 60), ss = String(Math.round(q.duration % 60)).padStart(2, "0");
-      const act = q.runShare >= 0.5 ? "lari" : "jalan";
-      return `<div class="sa-segment-row"><span><b>${q.type === "work" ? "Lari" : "Jalan"} ${Math.floor(i / 2) + 1}</b><small>${mm}:${ss} · ${q.pace ? mp(q.pace) + "/km" : "—"} · ${q.hr ? Math.round(q.hr) + " bpm" : "—"}</small></span><span style="color:var(--${okRun ? "primary" : "yellow"})"><b>${okRun ? "sesuai" : "meleset"}</b><small>aktual ${act} ${Math.round((act === "lari" ? q.runShare : 1 - q.runShare) * 100)}%</small></span></div>`;
-    }).join("");
-    const ok = segs.filter((q) => (q.type === "work" ? q.runShare >= 0.7 : q.runShare <= 0.3)).length;
-    return `<div class="sa-flow"><div class="sa-card"><div class="sa-head"><span class="sa-title">Kepatuhan rep</span><span class="sa-sub">${ok}/${segs.length} SESUAI RENCANA</span></div>${rows}<div class="sa-sub" style="margin-top:8px">Dinilai dari kadens (utama) dan kecepatan, bukan pace saja. Fase pemanasan dan pendinginan tidak dinilai.</div></div></div>`;
-  }
   function cadHTML(a) {
     const c = cadOf(a); if (a[1] !== "run") return "";
     const st = strideOf(a), n = [], sx = a[9] && state.sx ? state.sx[String(a[9])] : null;
@@ -7132,15 +5650,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   }
 
   const PQQ = ["Dokter pernah bilang kamu punya masalah jantung atau tekanan darah tinggi?", "Dada terasa nyeri saat berolahraga?", "Dalam sebulan terakhir, dada nyeri saat tidak berolahraga?", "Kamu pernah pusing, kehilangan keseimbangan, atau pingsan?", "Ada masalah tulang, sendi, atau otot yang bisa memburuk karena olahraga?", "Sedang diresepkan obat untuk tekanan darah atau jantung?", "Ada alasan lain kamu sebaiknya tidak berolahraga?"];
-  let PQ = ld("runsense_parq", null), pqA = null;
-  function pqStart() { pqA = []; strRender(); }
-  function pqAns(v) { pqA.push(v); if (pqA.length === 7) { PQ = { d: ymd(), y: pqA.filter((x) => x).length }; sv("runsense_parq", PQ); pqA = null; } strRender(); }
-  function pqHTML() {
-    if (pqA) return `<div class="label" style="margin-top:14px">PAR-Q · ${pqA.length + 1} dari 7</div><p class="hint" style="margin:8px 0 4px">${PQQ[pqA.length]}</p><div class="ty-chips"><button class="ty-chip" type="button" onclick="pqAns(1)">Ya</button><button class="ty-chip" type="button" onclick="pqAns(0)">Tidak</button></div>`;
-    if (PQ) return PQ.y ? `<div class="insight" style="margin-top:12px">PAR-Q: ${PQ.y} jawaban "Ya". Sebaiknya periksa ke dokter dulu sebelum menaikkan intensitas. Tes EKG saat bergerak (treadmill) bisa jadi bahan pemeriksaan.</div>` : "";
-    return `<button class="link" type="button" style="margin-top:10px" onclick="pqStart()">Cek kesiapan jantung (PAR-Q, sekali saja)</button>`;
-  }
-  Object.assign(window, { saveTest, pqStart, pqAns });
+  Object.assign(window, { saveTest });
 
 
   /* =====================================================================
@@ -7674,17 +6184,7 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     });
 
     const saved = localStorage.getItem("runsense_key");
-    const watchOnly = !saved && localStorage.getItem("runsense_src") === "watch" && native();
-    if (!saved && !watchOnly) { state.acts = []; state.wellness = []; state.vx = {}; state.rest = state.max = state.age = state.afS = state.restManual = state.lthrC = state.ltpC = 0; }
-    if (native()) document.querySelectorAll("[data-native]").forEach((e) => { e.hidden = false; });
-    if (watchOnly) {
-      state.src = "watch";
-      state.goal = localStorage.getItem("runsense_goal") || "5K";
-      state.style = ["moderate","conservative","aggressive"].includes(localStorage.getItem("runsense_style")) ? localStorage.getItem("runsense_style") : "moderate";
-      document.querySelectorAll(".chip[data-goal]").forEach((c) => c.classList.toggle("active", c.dataset.goal === state.goal));
-      document.querySelectorAll(".style-option").forEach((o) => o.classList.toggle("active", o.dataset.style === state.style));
-      if (state.acts.length || state.wellness.length) enterFromWatch();
-    }
+    if (!saved) { state.acts = []; state.wellness = []; state.vx = {}; state.rest = state.max = state.age = state.afS = state.restManual = state.lthrC = state.ltpC = 0; }
     if (saved) {
       $("#apiKey").value = saved;
       state.goal = localStorage.getItem("runsense_goal") || "5K";
@@ -7712,16 +6212,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     }
 
     document.documentElement.classList.remove("rs-boot");   /* layar tujuan sudah aktif; lepas penyembunyian setup */
-    if (native()) {
-      setTimeout(pullWatch, 500);
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState !== "visible") return;
-        pullWatch();
-        if (jam.open) jamLoad();
-      });
-      setInterval(pullWatch, 10 * 60 * 1000);
-    }
-
     setInterval(() => {
       if (state.apiKey && state.apiKey !== "demo" && !syncing) {
         sync(true).then(() => processData());
@@ -7898,12 +6388,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
     }
     return { p };
   }
-  function clGpsPts(ms, pts, durSec) {   /* data jam: [detik, hr, m/s, tinggi, kadens, lat, lon] */
-    if (CL.gps[ms] || !Array.isArray(pts)) return;
-    const v = pts.filter((p) => Array.isArray(p));
-    CL.gps[ms] = gPick(v.map((p) => +p[0]), v.map((p) => +p[5]), v.map((p) => +p[6]), durSec);
-    clSave();
-  }
   async function clGpsIcu(a) {           /* null = gagal sementara, coba lagi nanti */
     const id = a[9] ? String(a[9]) : "";
     if (!id || /^hw/.test(id)) return (CL.gps[a[0]] = { none: 1 });
@@ -8077,29 +6561,11 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   }
   window.clLoc = clLoc;
   /* ClimateActivityAnalysis: konteks cuaca di detail aktivitas, data mentah tidak diubah */
-  function climAct(act) {
-    if (act[1] !== "run" || state.apiKey === "demo") return "";
-    const c = CL.ctx[act[0]], bx = (t) => `<div class="insight" style="margin-top:12px">${t}</div>`;
-    if (!c) return bx("Konteks cuaca lari ini belum dicocokkan.");
-    if (c.na) return bx("Data cuaca historis tidak tersedia untuk lari ini. Tidak ditebak.");
-    let t = `<b>Kondisi saat lari</b> · ${cH(act[0])}–${cH(act[0] + act[2] * 60e3)} · ${clK(c)}<br>Suhu ${Math.round(c.t)}°C (terasa ${Math.round(c.at)}°C${c.amax - c.amin >= 2 ? ", berubah " + Math.round(c.amin) + "–" + Math.round(c.amax) + "°C selama lari" : ""}) · lembap ${Math.round(c.rh)}% · angin ${Math.round(c.w)} km/j${c.p >= 0.3 ? " · hujan" : ""}<br>` +
-      `<span style="color:var(--grey);font-size:12px">Estimasi model ${c.src} (grid ±10 km) di ${c.q}${c.gps ? "" : ", data pendukung lebih terbatas"}.</span>`;
-    const P = clProfile(), b = P.S.sejuk;
-    let ty; try { ty = detectType(act).type; } catch (_) {}
-    if (ty === "easy" && act[4] > 0 && clK(c) !== "sejuk" && b && b.n >= 3 && Math.abs(act[2] / act[3] - b.pace) <= 0.5)
-      t += `<br>HR rata-rata ${Math.round(act[4])} bpm; lari ringan sejenis di kondisi sejuk median ${Math.round(b.hr)} bpm. Cuaca mungkin ikut menambah beban, tapi jangan langsung menyimpulkan kebugaran turun: tidur, hidrasi, dan elevasi juga berpengaruh.`;
-    else if (clK(c) !== "sejuk") t += `<br>Cuaca mungkin ikut memengaruhi HR dan pace. Pembanding sejenis belum cukup untuk kesimpulan pribadi.`;
-    return bx(t);
-  }
 
   window.openAct = openAct;
   window.closeModal = closeModal;
   window.openSettings = openSettings;
   window.setPlan = setPlan;
-  window.sendWatch = sendWatch;
-  window.copyWatch = copyWatch;
-  window.shareWatch = shareWatch;
-  window.closeWatch = closeWatch;
   window.setRace = setRace;
   window.setRaceX = setRaceX;
   window.setRw = setRw;
@@ -8108,18 +6574,6 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   window.setTheme = setTheme;
   window.setFlag = setFlag;
   window.toggleHeat = toggleHeat;
-  window.enterWatchMode = enterWatchMode;
-  window.sendDirect = sendDirect;
-  window.openJam = openJam;
-  window.closeJam = closeJam;
-  window.jamSync = jamSync;
-  window.jamFull = jamFull;
-  window.jamPair = jamPair;
-  window.jamConnect = jamConnect;
-  window.jamForget = jamForget;
-  window.jamDisc = jamDisc;
-  window.jamToggle = jamToggle;
-  window.openWatch = openWatch;
   window.toggleWhy = toggleWhy;
   window.setWalk = setWalk;
   window.markRest = markRest;
@@ -8253,34 +6707,5 @@ body.rs-keyboard-open .screen { padding-bottom: 24px; }
   };
 })();
 </script>
-<script>
-/* Health Connect menu: aktif hanya saat WebView APK menyediakan native bridge.
-   Relokasi ini juga kompatibel dengan APK lama yang masih memasang kontrol di Pengaturan. */
-(function () {
-  function mountHealthConnectMenu() {
-    if (!window.RunSenseNative) return;
-    var nav = document.getElementById("hcNav");
-    var group = document.getElementById("rsHcGroup");
-    var actions = document.getElementById("rsHcActions");
-    if (!nav || !group || !actions) return;
-    nav.hidden = false;
-
-    var status = document.getElementById("rsHcState");
-    if (status) {
-      var row = status.closest(".srow");
-      if (row && !group.contains(row)) group.insertBefore(row, actions);
-    }
-    document.querySelectorAll("#screen-me .sactions button").forEach(function (button) {
-      var label = (button.textContent || "").trim();
-      if (/^(Tulis ke Health Connect|Otomatis:|Buka Health Connect)/.test(label) && !actions.contains(button)) {
-        actions.appendChild(button);
-      }
-    });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountHealthConnectMenu);
-  else mountHealthConnectMenu();
-})();
-</script>
-<script src="./runsense-bridge.js" defer></script>
 </body>
 </html>

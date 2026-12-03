@@ -1,9 +1,8 @@
 // RunSense service worker v2: selalu ambil versi terbaru dari server, cache hanya cadangan offline.
-const CACHE = "runsense-v17";
+const CACHE = "runsense-v18";
 const ASSETS = [
   "./runsense.html",
   "./runsense-friel-engine.js",
-  "./runsense-bridge.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
