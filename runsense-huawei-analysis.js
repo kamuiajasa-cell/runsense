@@ -5,7 +5,7 @@ const K="runsense_huawei_plans_v1",API="https://intervals.icu/api/v1/",q=s=>docu
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const plans=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}};
 function day(v){return String(v||"").slice(0,10)}
-function total(s){return s.kind==="interval"?(+s.warmup.minutes||0)+(+s.sets||1)*((+s.work.minutes||0)+(+s.recovery.minutes||0))+(+s.cooldown.minutes||0):(s.steps||[]).reduce((n,x)=>n+(+x.minutes||0),0)}
+function nmin(x){return typeof x==="object"?(+x.minutes||0):(+x||0)}function total(s){return s.kind==="interval"?nmin(s.warmup)+(+s.sets||1)*(nmin(s.work||s.run)+nmin(s.recovery||s.walk))+nmin(s.cooldown):(s.steps||[{type:"run",minutes:s.minutes||0}]).reduce((n,x)=>n+(+x.minutes||0),0)}
 function api(path){const k=localStorage.getItem("runsense_key");if(!k||k==="demo")return Promise.reject(Error("API key Intervals.icu belum tersimpan. Hubungkan akun di Profil."));return fetch(API+path,{headers:{Authorization:"Basic "+btoa("API_KEY:"+k),Accept:"application/json"}}).then(r=>{if(!r.ok)throw Error("Intervals.icu HTTP "+r.status);return r.json()})}
 function streamData(raw){const src=raw&&Array.isArray(raw.streams)?raw.streams:raw;const get=t=>{if(Array.isArray(src)){const o=src.find(x=>x&&(x.type===t||x.name===t));return o&&o.data}const o=src&&(src[t]||src[t+".json"]);return Array.isArray(o)?o:o&&o.data};return{time:get("time"),hr:get("heartrate"),cad:get("cadence"),dist:get("distance"),vel:get("velocity_smooth")}}
 function analyzeStream(raw,session){
@@ -18,7 +18,7 @@ function analyzeStream(raw,session){
  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
  return{available:true,duration:(+t[t.length-1]-(+t[0]))/60,runMin:runSec/60,walkMin:walkSec/60,runHr:mean(runHr),avgHr:mean(allHr),runSamples,hasCadence:!!(cad&&cad.length===t.length),distanceKm:dist&&dist.length?Math.max(0,+dist[dist.length-1]- +dist[0])/1000:null};
 }
-function expectedRun(s){return s.kind==="interval"?s.sets*s.work.minutes:(s.steps||[]).filter(x=>x.type==="run").reduce((a,x)=>a+x.minutes,0)}
+function expectedRun(s){return s.kind==="interval"?s.sets*nmin(s.work||s.run):(s.steps||[{type:"run",minutes:s.minutes||0}]).filter(x=>x.type==="run").reduce((a,x)=>a+x.minutes,0)}
 function expectedWalk(s){return s.kind==="interval"?s.warmup.minutes+s.sets*s.recovery.minutes+s.cooldown.minutes:(s.steps||[]).filter(x=>x.type==="walk").reduce((a,x)=>a+x.minutes,0)}
 async function evaluate(){
  const btn=q("#hwSync"),out=q("#hwEvaluation");if(btn)btn.disabled=true;if(out)out.textContent="Mengambil aktivitas dan stream Intervals.icu…";
