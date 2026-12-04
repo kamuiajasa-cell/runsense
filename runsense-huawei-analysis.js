@@ -1,1 +1,75 @@
-(function(){'use strict';var $=function(s){return document.querySelector(s)},K='runsense_huawei_plans_v1',API='https://intervals.icu/api/v1/';function getPlans(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}}function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}function total(s){return s.kind==='interval'?(+s.warmup.minutes||0)+(+s.sets||1)*((+s.work.minutes||0)+(+s.recovery.minutes||0))+(+s.cooldown.minutes||0):(s.steps||[]).reduce(function(n,x){return n+(+x.minutes||0)},0)}function init(){var home=$('#screen-home'),nav=$('#bottomNav')||$('nav');if(home){['.race-line','.section-kicker','#mainCard','#frielCard','#autoLine'].forEach(function(x){var e=home.querySelector(x);if(e)e.style.display='none'});if(!$('#rsAnalystHome')){var c=document.createElement('section');c.id='rsAnalystHome';c.innerHTML='<div class="eyebrow">PENDAMPING LATIHAN</div><h2>Analisis latihanmu</h2><p class="hw-muted">Huawei menjadi sumber rencana. Intervals.icu menjadi sumber aktivitas aktual.</p><div class="rs-kpis"><div>Aktivitas 28 hari<b id="rsActCount">—</b></div><div>Durasi<b id="rsActTime">—</b></div><div>Program tersimpan<b id="rsPlanCount">—</b></div><div>Sesi cocok<b id="rsMatch">—</b></div></div><div class="card"><b>Temuan</b><p id="rsFindings" class="hw-muted">Impor rencana Huawei dan sinkronkan aktivitas aktual.</p></div>';home.querySelector('.content').insertBefore(c,home.querySelector('.content').firstChild)}}if(nav){var n=nav.querySelector('[data-screen="huawei"]');if(n)n.textContent='Rencana'}var screen=$('#screen-huawei');if(screen){var content=screen.querySelector('.content')||screen;if(!$('#hwDate')){var d=document.createElement('input');d.type='date';d.id='hwDate';d.style.cssText='width:100%;padding:10px;margin:8px 0';var review=$('#hwReview');if(review)review.insertBefore(d,review.firstChild)}if(!$('#hwEvaluation')){var card=document.createElement('div');card.className='hw-card';card.innerHTML='<b>Evaluasi aktivitas aktual</b><p class="hw-muted">Mencocokkan rencana bertanggal dengan aktivitas Intervals.icu.</p><button id="hwSync" class="hw-btn">Sinkronkan dan evaluasi</button><div id="hwEvaluation" class="hw-muted">Belum dievaluasi.</div>';content.appendChild(card)}var sb=$('#hwSave');if(sb&&!sb.dataset.datePatch){sb.dataset.datePatch='1';sb.addEventListener('click',function(){setTimeout(function(){var a=getPlans(),p=a[a.length-1];if(p&&$('#hwDate').value){p.date=$('#hwDate').value;(p.sessions||[]).forEach(function(s){s.date=p.date});localStorage.setItem(K,JSON.stringify(a));render()}},80)})}$('#hwSync').onclick=evaluate}render();var st=document.createElement('style');st.textContent='#rsAnalystHome{margin-bottom:14px}#rsAnalystHome .rs-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#rsAnalystHome .rs-kpis>div{background:var(--card);border:1px solid var(--card-border);border-radius:15px;padding:12px;font-size:12px;color:var(--grey)}#rsAnalystHome b{display:block;color:var(--tx);font-size:20px;margin-top:5px}';document.head.appendChild(st)}function render(){var a=getPlans(),e=$('#hwSaved');if(e)e.innerHTML=a.length?a.slice().reverse().map(function(p){return '<div class="hw-session"><b>'+esc(p.title)+'</b>'+esc(p.date||'Tanggal belum ditentukan')+' · '+esc(p.summary||'')+'</div>'}).join(''):'Belum ada rencana tersimpan.';var n=$('#rsPlanCount');if(n)n.textContent=a.length}function api(path){var k=localStorage.getItem('runsense_key');if(!k||k==='demo')return Promise.reject(Error('API key Intervals.icu belum tersimpan.'));return fetch(API+path,{headers:{Authorization:'Basic '+btoa('API_KEY:'+k),Accept:'application/json'}}).then(function(r){if(!r.ok)throw Error('Intervals.icu HTTP '+r.status);return r.json()})}function evaluate(){var b=$('#hwSync'),o=$('#hwEvaluation');b.disabled=true;o.textContent='Mengambil aktivitas Intervals.icu…';var now=new Date(),old=new Date(now-28*86400000),fmt=function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};api('athlete/0/activities?oldest='+fmt(old)+'&newest='+fmt(now)).then(function(acts){acts=Array.isArray(acts)?acts:[];var runs=acts.filter(function(a){return /run|walk/i.test(String(a.type||a.sport||''))||Number(a.distance)>0}),ss=[];getPlans().forEach(function(p){(p.sessions||[]).forEach(function(s){ss.push({s:s,date:s.date||p.date||''})})});var matched=0,html='';ss.forEach(function(x){if(!x.date)return;var a=runs.find(function(v){return String(v.start_date_local||v.start_date||'').slice(0,10)===x.date});if(!a){html+='<div class="hw-session"><b>'+esc(x.date)+' · '+esc(x.s.name)+'</b>Belum ditemukan aktivitas.</div>';return}matched++;var actual=Number(a.moving_time||a.elapsed_time||0)/60,planned=total(x.s);html+='<div class="hw-session"><b>'+esc(x.date)+' · '+esc(x.s.name)+'</b>Rencana '+planned+' mnt · Aktual '+Math.round(actual)+' mnt · '+(Number(a.distance||0)/1000).toFixed(2)+' km'+(a.average_heartrate?' · HR '+Math.round(a.average_heartrate):'')+' · Selisih '+Math.round(actual-planned)+' mnt</div>'});var n=ss.filter(function(x){return !!x.date}).length;o.innerHTML='<b>'+matched+' dari '+n+' sesi bertanggal ditemukan</b>'+html;var c=$('#rsActCount'),t=$('#rsActTime'),m=$('#rsMatch'),f=$('#rsFindings');if(c)c.textContent=runs.length;if(t)t.textContent=Math.round(runs.reduce(function(n,a){return n+Number(a.moving_time||a.elapsed_time||0)},0)/3600)+' jam';if(m)m.textContent=matched+'/'+n;if(f)f.textContent='28 hari: '+runs.length+' aktivitas. Kecocokan saat ini berdasarkan tanggal dan durasi total; penilaian interval membutuhkan stream aktivitas.'}).catch(function(e){o.textContent=e.message||'Evaluasi gagal'}).finally(function(){b.disabled=false})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init()})();
+/* RunSense Huawei execution analysis v2: date match + actual streams. */
+(function(){
+"use strict";
+const K="runsense_huawei_plans_v1",API="https://intervals.icu/api/v1/",q=s=>document.querySelector(s);
+const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plans=()=>{try{return JSON.parse(localStorage.getItem(K)||"[]")}catch(e){return[]}};
+function day(v){return String(v||"").slice(0,10)}
+function total(s){return s.kind==="interval"?(+s.warmup.minutes||0)+(+s.sets||1)*((+s.work.minutes||0)+(+s.recovery.minutes||0))+(+s.cooldown.minutes||0):(s.steps||[]).reduce((n,x)=>n+(+x.minutes||0),0)}
+function api(path){const k=localStorage.getItem("runsense_key");if(!k||k==="demo")return Promise.reject(Error("API key Intervals.icu belum tersimpan. Hubungkan akun di Profil."));return fetch(API+path,{headers:{Authorization:"Basic "+btoa("API_KEY:"+k),Accept:"application/json"}}).then(r=>{if(!r.ok)throw Error("Intervals.icu HTTP "+r.status);return r.json()})}
+function streamData(raw){const src=raw&&Array.isArray(raw.streams)?raw.streams:raw;const get=t=>{if(Array.isArray(src)){const o=src.find(x=>x&&(x.type===t||x.name===t));return o&&o.data}const o=src&&(src[t]||src[t+".json"]);return Array.isArray(o)?o:o&&o.data};return{time:get("time"),hr:get("heartrate"),cad:get("cadence"),dist:get("distance"),vel:get("velocity_smooth")}}
+function analyzeStream(raw,session){
+ const d=streamData(raw),t=d.time,hr=d.hr,cad=d.cad,dist=d.dist,vel=d.vel;
+ if(!Array.isArray(t)||t.length<10)return{available:false};
+ let runSec=0,walkSec=0,runHr=[],allHr=[],runSamples=0,dt=[];
+ for(let i=1;i<t.length;i++){const sec=Math.max(0,Math.min(15,(+t[i])-(+t[i-1])));if(!sec)continue;dt.push(sec);const c=cad&&cad.length===t.length?+cad[i]:0,h=hr&&hr.length===t.length?+hr[i]:0,v=vel&&vel.length===t.length?+vel[i]:0;
+  const isRun=c>=135||(c===0&&v>0.9);if(isRun){runSec+=sec;runSamples++;if(h>0)runHr.push(h)}else walkSec+=sec;if(h>0)allHr.push(h);
+ }
+ const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ return{available:true,duration:(+t[t.length-1]-(+t[0]))/60,runMin:runSec/60,walkMin:walkSec/60,runHr:mean(runHr),avgHr:mean(allHr),runSamples,hasCadence:!!(cad&&cad.length===t.length),distanceKm:dist&&dist.length?Math.max(0,+dist[dist.length-1]- +dist[0])/1000:null};
+}
+function expectedRun(s){return s.kind==="interval"?s.sets*s.work.minutes:(s.steps||[]).filter(x=>x.type==="run").reduce((a,x)=>a+x.minutes,0)}
+function expectedWalk(s){return s.kind==="interval"?s.warmup.minutes+s.sets*s.recovery.minutes+s.cooldown.minutes:(s.steps||[]).filter(x=>x.type==="walk").reduce((a,x)=>a+x.minutes,0)}
+async function evaluate(){
+ const btn=q("#hwSync"),out=q("#hwEvaluation");if(btn)btn.disabled=true;if(out)out.textContent="Mengambil aktivitas dan stream Intervals.icu…";
+ try{
+  const p=plans(),sessions=p.flatMap(plan=>(plan.sessions||[]).filter(s=>s.date).map(s=>({plan,s,date:day(s.date)})));
+  const dates=sessions.map(x=>x.date).filter(Boolean),now=new Date(),old=dates.length?new Date(Math.min(...dates.map(x=>new Date(x+"T00:00:00").getTime()))):new Date(now.getTime()-28*86400000);
+  old.setDate(old.getDate()-1);const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const acts=await api("athlete/0/activities?oldest="+fmt(old)+"&newest="+fmt(now));
+  const runs=(Array.isArray(acts)?acts:[]).filter(a=>/run|walk/i.test(String(a.type||a.sport||""))||Number(a.distance)>0);
+  const used=new Set(),rows=[];
+  for(const x of sessions){
+   const a=runs.filter(v=>day(v.start_date_local||v.start_date)===x.date&&!used.has(String(v.id||v.activity_id)))[0];
+   if(!a){rows.push({x,status:"missing"});continue}
+   const id=String(a.id||a.activity_id||"");if(id)used.add(id);
+   let stream=null;try{stream=await api("activity/"+encodeURIComponent(id)+"/streams.json?types=time,distance,heartrate,velocity_smooth,cadence")}catch(e){}
+   const actual=stream?analyzeStream(stream,x.s):{available:false};
+   const actualMin=Number(a.moving_time||a.elapsed_time||0)/60,planned=total(x.s),runExpected=expectedRun(x.s),walkExpected=expectedWalk(x.s);
+   const hrTarget=x.s.kind==="interval"?x.s.work:x.s.steps&&x.s.steps.find(z=>z.type==="run")||{};
+   rows.push({x,a,actual,actualMin,planned,runExpected,walkExpected,hrTarget,status:"found"});
+  }
+  const found=rows.filter(r=>r.status==="found").length;
+  const html=rows.map(r=>{
+   const s=r.x.s;
+   if(r.status==="missing")return '<div class="hw-session"><b>'+esc(r.x.date)+' · '+esc(s.name)+'</b><span class="hw-muted">Belum ditemukan aktivitas pada tanggal ini.</span></div>';
+   const a=r.a,z=r.actual,hrt=r.hrTarget||{},diff=r.actualMin-r.planned;
+   let detail='Rencana '+r.planned+' mnt · aktual '+Math.round(r.actualMin)+' mnt · '+(Number(a.distance||0)/1000).toFixed(2)+' km';
+   if(z.available){detail+=' · stream: lari '+Math.round(z.runMin)+' mnt / jalan '+Math.round(z.walkMin)+' mnt';if(z.runHr)detail+=' · HR saat lari '+Math.round(z.runHr)+' bpm';if(z.distanceKm!=null)detail+=' · jarak stream '+z.distanceKm.toFixed(2)+' km';}
+   else detail+=' · stream tidak tersedia; evaluasi hanya dari ringkasan aktivitas';
+   let verdict="Durasi aktual "+(Math.abs(diff)<=3?"mendekati":diff>3?"lebih lama":"lebih singkat")+" dari rencana.";
+   if(z.available&&r.runExpected){const rd=z.runMin-r.runExpected;verdict+=" Durasi lari aktif "+(Math.abs(rd)<=2?"mendekati":rd>2?"melebihi":"di bawah")+" target ("+Math.round(r.runExpected)+" mnt)."}
+   if(z.available&&hrt.hrMin&&z.runHr){verdict+=" HR lari "+(z.runHr>=hrt.hrMin&&z.runHr<=hrt.hrMax?"berada dalam":"di luar")+" rentang target "+hrt.hrMin+"–"+hrt.hrMax+" bpm."}
+   return '<div class="hw-session"><b>'+esc(r.x.date)+' · '+esc(s.name)+'</b><div class="hw-muted">'+esc(detail)+'</div><div class="hw-muted">'+esc(verdict)+'</div></div>';
+  }).join("");
+  const totalMin=runs.reduce((n,a)=>n+Number(a.moving_time||a.elapsed_time||0),0)/60,dist=runs.reduce((n,a)=>n+Number(a.distance||0),0)/1000;
+  const hrRuns=runs.filter(a=>Number(a.average_heartrate)>0),meanHr=hrRuns.length?hrRuns.reduce((n,a)=>n+Number(a.average_heartrate),0)/hrRuns.length:null;
+  const longest=runs.reduce((m,a)=>Math.max(m,Number(a.moving_time||a.elapsed_time||0)/60),0);
+  const findings=[];
+  findings.push("Periode sejak "+fmt(old)+": "+runs.length+" aktivitas, "+Math.round(totalMin)+" menit, "+dist.toFixed(1)+" km.");
+  if(meanHr)findings.push("Rata-rata HR aktivitas "+Math.round(meanHr)+" bpm (campuran intensitas, bukan HR easy run).");
+  if(longest)findings.push("Aktivitas terpanjang "+Math.round(longest)+" menit.");
+  if(found&&rows.some(r=>r.actual&&r.actual.available))findings.push("Stream memungkinkan pemeriksaan durasi lari/jalan dan HR pada bagian lari. Tren adaptasi memerlukan beberapa sesi sejenis yang konsisten.");
+  if(!sessions.length)findings.push("Belum ada sesi bertanggal. Tambahkan tanggal di setiap sesi impor agar evaluasi dapat dipasangkan.");
+  if(out)out.innerHTML='<b>'+found+' / '+sessions.length+' sesi ditemukan berdasarkan tanggal</b>'+html+'<div class="hw-session"><b>Ringkasan beban aktual</b>'+esc(findings.join(" "))+'</div>';
+  const set=(id,v)=>{const e=q(id);if(e)e.textContent=v};
+  set("#rsActCount",runs.length);set("#rsActTime",Math.round(totalMin/60)+" jam");set("#rsPlanCount",p.length);set("#rsMatch",found+"/"+sessions.length);set("#rsFindings",findings.join(" "));
+  localStorage.setItem("runsense_huawei_last_eval",JSON.stringify({at:new Date().toISOString(),matched:found,total:sessions.length,rows:rows.map(r=>({date:r.x.date,name:r.x.s.name,status:r.status,actual:r.actual||null}))}));
+ }catch(e){if(out)out.textContent=e.message||"Evaluasi gagal."}
+ finally{if(btn)btn.disabled=false}
+}
+window.RunSenseHuaweiAnalysis={evaluate:evaluate};
+function init(){const home=q("#screen-home");if(home){[".race-line",".section-kicker","#mainCard","#frielCard","#autoLine"].forEach(s=>{const e=home.querySelector(s);if(e)e.style.display="none"});if(!q("#rsAnalystHome")){const c=document.createElement("section");c.id="rsAnalystHome";c.innerHTML='<div class="eyebrow">PENDAMPING LATIHAN</div><h2>Analisis latihanmu</h2><p class="hw-muted">Huawei = program · Intervals.icu = pelaksanaan aktual.</p><div class="rs-kpis"><div>Aktivitas<b id="rsActCount">—</b></div><div>Durasi<b id="rsActTime">—</b></div><div>Program<b id="rsPlanCount">—</b></div><div>Sesi cocok<b id="rsMatch">—</b></div></div><div class="card"><b>Temuan</b><p id="rsFindings" class="hw-muted">Impor program dan evaluasi sesi untuk melihat temuan.</p></div>';const content=home.querySelector(".content");if(content)content.insertBefore(c,content.firstChild)}}
+ const st=document.createElement("style");st.textContent="#rsAnalystHome{margin-bottom:14px}#rsAnalystHome .rs-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}#rsAnalystHome .rs-kpis>div{background:var(--card);border:1px solid var(--card-border);border-radius:15px;padding:12px;font-size:12px;color:var(--grey)}#rsAnalystHome b{display:block;color:var(--tx);font-size:20px;margin-top:5px}";document.head.append(st)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
