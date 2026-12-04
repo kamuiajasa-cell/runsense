@@ -24,10 +24,10 @@ async function evaluate(){
  const btn=q("#hwSync"),out=q("#hwEvaluation");if(btn)btn.disabled=true;if(out)out.textContent="Mengambil aktivitas dan stream Intervals.icu…";
  try{
   const p=plans(),sessions=p.flatMap(plan=>(plan.sessions||[]).filter(s=>s.date).map(s=>({plan,s,date:day(s.date)})));
-  const dates=sessions.map(x=>x.date).filter(Boolean),now=new Date(),old=dates.length?new Date(Math.min(...dates.map(x=>new Date(x+"T00:00:00").getTime()))):new Date(now.getTime()-28*86400000);
+  const dates=sessions.map(x=>x.date).filter(Boolean),now=new Date(),old=new Date(Math.max(now.getTime()-84*86400000,dates.length?Math.min(...dates.map(x=>new Date(x+"T00:00:00").getTime()))-86400000:now.getTime()-84*86400000));
   old.setDate(old.getDate()-1);const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const acts=await api("athlete/0/activities?oldest="+fmt(old)+"&newest="+fmt(now));
-  const runs=(Array.isArray(acts)?acts:[]).filter(a=>/run|walk/i.test(String(a.type||a.sport||""))||Number(a.distance)>0);
+  const runs=(Array.isArray(acts)?acts:[]).filter(a=>/run|walk|hike/i.test(String(a.type||a.sport_type||a.sport||a.name||"")));
   const used=new Set(),rows=[];
   for(const x of sessions){
    const a=runs.filter(v=>day(v.start_date_local||v.start_date)===x.date&&!used.has(String(v.id||v.activity_id)))[0];
@@ -55,8 +55,11 @@ async function evaluate(){
   const totalMin=runs.reduce((n,a)=>n+Number(a.moving_time||a.elapsed_time||0),0)/60,dist=runs.reduce((n,a)=>n+Number(a.distance||0),0)/1000;
   const hrRuns=runs.filter(a=>Number(a.average_heartrate)>0),meanHr=hrRuns.length?hrRuns.reduce((n,a)=>n+Number(a.average_heartrate),0)/hrRuns.length:null;
   const longest=runs.reduce((m,a)=>Math.max(m,Number(a.moving_time||a.elapsed_time||0)/60),0);
+  const recent=runs.filter(a=>new Date(a.start_date_local||a.start_date).getTime()>=now.getTime()-28*86400000),prior=runs.filter(a=>{const t=new Date(a.start_date_local||a.start_date).getTime();return t<now.getTime()-28*86400000&&t>=now.getTime()-56*86400000});
+  const volume=a=>({n:a.length,min:a.reduce((v,x)=>v+Number(x.moving_time||x.elapsed_time||0),0)/60,km:a.reduce((v,x)=>v+Number(x.distance||0),0)/1000,load:a.reduce((v,x)=>v+Number(x.icu_training_load||x.training_load||x.hrss||0),0)}),rv=volume(recent),pv=volume(prior);
   const findings=[];
-  findings.push("Periode sejak "+fmt(old)+": "+runs.length+" aktivitas, "+Math.round(totalMin)+" menit, "+dist.toFixed(1)+" km.");
+  findings.push("28 hari terakhir: "+rv.n+" aktivitas, "+Math.round(rv.min)+" menit, "+rv.km.toFixed(1)+" km"+(rv.load?" · beban "+Math.round(rv.load):"")+".");
+  if(prior.length){const pct=pv.min?Math.round((rv.min-pv.min)/pv.min*100):null;findings.push("Dibanding 28 hari sebelumnya: volume durasi "+(pct==null?"belum dapat dibandingkan":(pct>0?"+":"")+pct+"%")+". Ini tren beban, bukan penilaian kebugaran otomatis.");}
   if(meanHr)findings.push("Rata-rata HR aktivitas "+Math.round(meanHr)+" bpm (campuran intensitas, bukan HR easy run).");
   if(longest)findings.push("Aktivitas terpanjang "+Math.round(longest)+" menit.");
   if(found&&rows.some(r=>r.actual&&r.actual.available))findings.push("Stream memungkinkan pemeriksaan durasi lari/jalan dan HR pada bagian lari. Tren adaptasi memerlukan beberapa sesi sejenis yang konsisten.");
