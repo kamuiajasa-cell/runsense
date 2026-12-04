@@ -17,7 +17,7 @@ function parse(t){
  if(/berjalan kaki/i.test(t)&&ds.length)return {name:"Jalan kaki",kind:"steady",steps:[{type:"walk",minutes:ds[0]}]};
  return null;
 }
-function duration(s){return s.kind==="interval"?s.warmup.minutes+s.sets*(s.work.minutes+s.recovery.minutes)+s.cooldown.minutes:(s.steps||[]).reduce((a,x)=>a+x.minutes,0)}
+function m(x){return typeof x==="object"?(+x.minutes||0):(+x||0)}function duration(s){return s.kind==="interval"?m(s.warmup)+s.sets*(m(s.work||s.run)+m(s.recovery||s.walk))+m(s.cooldown):(s.steps||[{minutes:s.minutes||0}]).reduce((a,x)=>a+(+x.minutes||0),0)}
 function render(){
  const el=q("#hwSaved");if(!el)return;const a=load();
  el.innerHTML=a.length?a.slice().reverse().map(p=>'<div class="hw-session"><b>'+esc(p.title||"Program Huawei")+'</b><div class="hw-muted">'+esc(p.summary||"")+'</div>'+(p.sessions||[]).map(s=>'<div class="hw-muted">'+esc(s.date||"Tanggal belum diatur")+' · '+esc(s.name)+' · '+duration(s)+' menit</div>').join("")+'</div>').join(""):"Belum ada rencana Huawei tersimpan.";
