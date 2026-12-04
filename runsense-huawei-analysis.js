@@ -13,7 +13,7 @@ function analyzeStream(raw,session){
  if(!Array.isArray(t)||t.length<10)return{available:false};
  let runSec=0,walkSec=0,runHr=[],allHr=[],runSamples=0,dt=[];
  for(let i=1;i<t.length;i++){const sec=Math.max(0,Math.min(15,(+t[i])-(+t[i-1])));if(!sec)continue;dt.push(sec);const c=cad&&cad.length===t.length?+cad[i]:0,h=hr&&hr.length===t.length?+hr[i]:0,v=vel&&vel.length===t.length?+vel[i]:0;
-  const isRun=c>=135||(c===0&&v>0.9);if(isRun){runSec+=sec;runSamples++;if(h>0)runHr.push(h)}else walkSec+=sec;if(h>0)allHr.push(h);
+  const isRun=c>=135||(c===0&&v>1.8);if(isRun){runSec+=sec;runSamples++;if(h>0)runHr.push(h)}else walkSec+=sec;if(h>0)allHr.push(h);
  }
  const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
  return{available:true,duration:(+t[t.length-1]-(+t[0]))/60,runMin:runSec/60,walkMin:walkSec/60,runHr:mean(runHr),avgHr:mean(allHr),runSamples,hasCadence:!!(cad&&cad.length===t.length),distanceKm:dist&&dist.length?Math.max(0,+dist[dist.length-1]- +dist[0])/1000:null};
