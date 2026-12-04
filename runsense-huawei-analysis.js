@@ -23,7 +23,7 @@ function expectedWalk(s){return s.kind==="interval"?s.warmup.minutes+s.sets*s.re
 async function evaluate(){
  const btn=q("#hwSync"),out=q("#hwEvaluation");if(btn)btn.disabled=true;if(out)out.textContent="Mengambil aktivitas dan stream Intervals.icu…";
  try{
-  const p=plans(),sessions=p.flatMap(plan=>(plan.sessions||[]).filter(s=>s.date).map(s=>({plan,s,date:day(s.date)})));
+  const p=plans(),sessions=[];p.forEach(plan=>{(plan.programDays||[]).filter(d=>d.date&&d.session).forEach(d=>sessions.push({plan,s:d.session,date:day(d.date),source:"program"}));(plan.sessions||[]).filter(s=>s.date).forEach(s=>{const i=sessions.findIndex(x=>x.date===day(s.date)&&x.plan.id===plan.id);if(i>=0)sessions.splice(i,1);sessions.push({plan,s,date:day(s.date),source:"detail"})})});
   const dates=sessions.map(x=>x.date).filter(Boolean),now=new Date(),old=new Date(Math.max(now.getTime()-84*86400000,dates.length?Math.min(...dates.map(x=>new Date(x+"T00:00:00").getTime()))-86400000:now.getTime()-84*86400000));
   old.setDate(old.getDate()-1);const fmt=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const acts=await api("athlete/0/activities?oldest="+fmt(old)+"&newest="+fmt(now));
